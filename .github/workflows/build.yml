@@ -6,6 +6,9 @@
 name: build
 on: [pull_request, push]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -25,6 +28,21 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew build --stacktrace --console=plain 2>&1 | tee build-output.txt
+      - name: report build failure
+        if: failure()
+        run: |
+          {
+            echo '### Gradle build failed - last 300 lines'
+            echo '```'
+            tail -n 300 build-output.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tail -n 500 build-output.txt > last-build-log.txt
+          git add -f last-build-log.txt
+          git diff --cached --quiet || git commit -m "ci: store gradle failure log [skip ci]"
+          git push || true
       - name: capture build log
         if: failure()
         uses: actions/upload-artifact@v7

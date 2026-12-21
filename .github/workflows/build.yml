@@ -22,8 +22,17 @@ jobs:
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: build
-        run: ./gradlew build
+        run: |
+          set -o pipefail
+          ./gradlew build --stacktrace --console=plain 2>&1 | tee build-output.txt
+      - name: capture build log
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-log
+          path: build-output.txt
       - name: capture build artifacts
+        if: success()
         uses: actions/upload-artifact@v7
         with:
           name: Artifacts

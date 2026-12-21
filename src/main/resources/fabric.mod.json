@@ -1,31 +1,29 @@
 {
 	"schemaVersion": 1,
-	"id": "modid",
+	"id": "targetvisuals",
 	"version": "${version}",
-	"name": "Example Mod",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"name": "TargetVisuals",
+	"description": "Качественные клиентские визуальные эффекты: круги на прыжке, хитмаркеры, кастомный прицел, подсветка блоков, оверлеи экрана, HUD и многое другое. Полностью совместим с VulkanMod и разрешён на ReallyWorld (только косметика).",
 	"authors": [
-		"Me!"
+		"TargetVisuals"
 	],
 	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
+		"sources": "https://github.com/Targenios/TargetVisuals"
 	},
 	"license": "CC0-1.0",
-	"icon": "assets/modid/icon.png",
+	"icon": "assets/targetvisuals/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.example.ExampleMod"
+			"com.targetvisuals.TargetVisualsMod"
 		],
 		"client": [
-			"com.example.client.ExampleModClient"
+			"com.targetvisuals.client.TargetVisualsClient"
 		]
 	},
 	"mixins": [
-		"modid.mixins.json",
 		{
-			"config": "modid.client.mixins.json",
+			"config": "targetvisuals.mixins.json",
 			"environment": "client"
 		}
 	],

@@ -39,7 +39,7 @@ public class ConfigScreen extends Screen {
 		"targetvisuals.color.white", "targetvisuals.color.pink", "targetvisuals.color.lime",
 	};
 
-	private static final int ROWS = 9;
+	private static final int ROWS = 12;
 	private static final int ROW_STEP = 22;
 	private static final int WIDGET_W = 150;
 	private static final int OPTIONS_Y = 52;
@@ -92,16 +92,24 @@ public class ConfigScreen extends Screen {
 		int col2 = col1 + WIDGET_W + 8;
 
 		switch (this.category) {
-			case COMBAT -> {
-				toggle("targetvisuals.option.hitMarker", () -> cfg.hitMarker, v -> cfg.hitMarker = v, col1, 0);
-				toggle("targetvisuals.option.hitMarkerSound", () -> cfg.hitMarkerSound, v -> cfg.hitMarkerSound = v, col2, 0);
-				colorButton("targetvisuals.option.hitMarkerColor", () -> cfg.hitMarkerColor, c -> cfg.hitMarkerColor = c, false, col1, 1);
-				toggle("targetvisuals.option.attackSparks", () -> cfg.attackSparks, v -> cfg.attackSparks = v, col2, 1);
-				colorButton("targetvisuals.option.sparkColor", () -> cfg.sparkColor, c -> cfg.sparkColor = c, false, col1, 2);
-				toggle("targetvisuals.option.killEffect", () -> cfg.killEffect, v -> cfg.killEffect = v, col2, 2);
-				colorButton("targetvisuals.option.killColor", () -> cfg.killColor, c -> cfg.killColor = c, false, col1, 3);
-				toggle("targetvisuals.option.targetHud", () -> cfg.targetHud, v -> cfg.targetHud = v, col2, 3);
-			}
+				case COMBAT -> {
+					toggle("targetvisuals.option.hitMarker", () -> cfg.hitMarker, v -> cfg.hitMarker = v, col1, 0);
+					toggle("targetvisuals.option.hitMarkerSound", () -> cfg.hitMarkerSound, v -> cfg.hitMarkerSound = v, col2, 0);
+					colorButton("targetvisuals.option.hitMarkerColor", () -> cfg.hitMarkerColor, c -> cfg.hitMarkerColor = c, false, col1, 1);
+					toggle("targetvisuals.option.attackSparks", () -> cfg.attackSparks, v -> cfg.attackSparks = v, col2, 1);
+					colorButton("targetvisuals.option.sparkColor", () -> cfg.sparkColor, c -> cfg.sparkColor = c, false, col1, 2);
+					cycle("targetvisuals.option.hitEffectStyle", () -> cfg.hitEffectStyle,
+						Config.HitEffectStyle.values(), s -> cfg.hitEffectStyle = s, col2, 2);
+					toggle("targetvisuals.option.killEffect", () -> cfg.killEffect, v -> cfg.killEffect = v, col2, 3);
+					colorButton("targetvisuals.option.killColor", () -> cfg.killColor, c -> cfg.killColor = c, false, col1, 3);
+					toggle("targetvisuals.option.critRing", () -> cfg.critRing, v -> cfg.critRing = v, col2, 4);
+					colorButton("targetvisuals.option.critRingColor", () -> cfg.critRingColor, c -> cfg.critRingColor = c, false, col1, 4);
+					toggle("targetvisuals.option.damageNumbers", () -> cfg.damageNumbers, v -> cfg.damageNumbers = v, col2, 5);
+					colorButton("targetvisuals.option.damageNumberColor", () -> cfg.damageNumberColor, c -> cfg.damageNumberColor = c, false, col1, 5);
+					toggle("targetvisuals.option.targetHud", () -> cfg.targetHud, v -> cfg.targetHud = v, col2, 6);
+					toggle("targetvisuals.option.blockBreakParticles", () -> cfg.blockBreakParticles, v -> cfg.blockBreakParticles = v, col1, 7);
+					colorButton("targetvisuals.option.blockBreakColor", () -> cfg.blockBreakColor, c -> cfg.blockBreakColor = c, false, col2, 7);
+				}
 			case WORLD -> {
 				toggle("targetvisuals.option.jumpCircle", () -> cfg.jumpCircle, v -> cfg.jumpCircle = v, col1, 0);
 				cycle("targetvisuals.option.jumpCircleStyle", () -> cfg.jumpCircleStyle,
@@ -119,10 +127,18 @@ public class ConfigScreen extends Screen {
 				toggle("targetvisuals.option.blockOverlay", () -> cfg.blockOverlay, v -> cfg.blockOverlay = v, col2, 5);
 				toggle("targetvisuals.option.blockFill", () -> cfg.blockFill, v -> cfg.blockFill = v, col1, 6);
 				colorButton("targetvisuals.option.blockOutlineColor", () -> cfg.blockOutlineColor, c -> cfg.blockOutlineColor = c, false, col2, 6);
-				colorButton("targetvisuals.option.blockFillColor", () -> cfg.blockFillColor, c -> cfg.blockFillColor = c, true, col1, 7);
-				slider("targetvisuals.option.blockOutlineWidth", cfg.blockOutlineWidth, 1.0F, 4.0F,
-					v -> cfg.blockOutlineWidth = v, col2, 7, v -> String.format("%.1f", v));
-			}
+					colorButton("targetvisuals.option.blockFillColor", () -> cfg.blockFillColor, c -> cfg.blockFillColor = c, true, col1, 7);
+					slider("targetvisuals.option.blockOutlineWidth", cfg.blockOutlineWidth, 1.0F, 4.0F,
+						v -> cfg.blockOutlineWidth = v, col2, 7, v -> String.format("%.1f", v));
+					cycle("targetvisuals.option.trailStyle", () -> cfg.trailStyle,
+						Config.TrailStyle.values(), s -> cfg.trailStyle = s, col1, 8);
+					toggle("targetvisuals.option.selfHalo", () -> cfg.selfHalo, v -> cfg.selfHalo = v, col2, 8);
+					colorButton("targetvisuals.option.haloColor", () -> cfg.haloColor, c -> cfg.haloColor = c, false, col1, 9);
+					slider("targetvisuals.option.haloSize", cfg.haloSize, 0.5F, 2.5F,
+						v -> cfg.haloSize = v, col2, 9, v -> String.format("%.1fx", v));
+					slider("targetvisuals.option.selfHaloOpacity", cfg.selfHaloOpacity, 0.2F, 1.0F,
+						v -> cfg.selfHaloOpacity = v, col1, 10, ConfigScreen::percent);
+				}
 			case SCREEN -> {
 				toggle("targetvisuals.option.noHurtCam", () -> cfg.noHurtCam, v -> cfg.noHurtCam = v, col1, 0);
 				toggle("targetvisuals.option.hidePumpkin", () -> cfg.hidePumpkin, v -> cfg.hidePumpkin = v, col2, 0);
@@ -139,24 +155,34 @@ public class ConfigScreen extends Screen {
 					v -> cfg.zoomFactor = v, col2, 3, v -> String.format("%.1fx", v));
 				toggle("targetvisuals.option.zoomSmooth", () -> cfg.zoomSmooth, v -> cfg.zoomSmooth = v, col1, 4);
 			}
-			case HUD -> {
-				toggle("targetvisuals.option.speedLines", () -> cfg.speedLines, v -> cfg.speedLines = v, col1, 0);
-				slider("targetvisuals.option.speedLinesOpacity", cfg.speedLinesOpacity, 0.1F, 1.0F,
-					v -> cfg.speedLinesOpacity = v, col2, 0, ConfigScreen::percent);
-				toggle("targetvisuals.option.infoHud", () -> cfg.infoHud, v -> cfg.infoHud = v, col1, 1);
-				toggle("targetvisuals.option.infoFps", () -> cfg.infoFps, v -> cfg.infoFps = v, col2, 1);
-				toggle("targetvisuals.option.infoPing", () -> cfg.infoPing, v -> cfg.infoPing = v, col1, 2);
-				toggle("targetvisuals.option.infoCoords", () -> cfg.infoCoords, v -> cfg.infoCoords = v, col2, 2);
-				toggle("targetvisuals.option.infoTime", () -> cfg.infoTime, v -> cfg.infoTime = v, col1, 3);
-				toggle("targetvisuals.option.armorHud", () -> cfg.armorHud, v -> cfg.armorHud = v, col2, 3);
-				toggle("targetvisuals.option.damageFlash", () -> cfg.damageFlash, v -> cfg.damageFlash = v, col1, 4);
-				slider("targetvisuals.option.damageFlashOpacity", cfg.damageFlashOpacity, 0.05F, 0.8F,
-					v -> cfg.damageFlashOpacity = v, col2, 4, ConfigScreen::percent);
-				toggle("targetvisuals.option.lowHealthVignette", () -> cfg.lowHealthVignette, v -> cfg.lowHealthVignette = v, col1, 5);
-				slider("targetvisuals.option.lowHealthThreshold", cfg.lowHealthThreshold, 1, 10,
-					v -> cfg.lowHealthThreshold = (int) Math.round(v), col2, 5, v -> ((int) Math.round(v)) + " \u2665");
-				colorButton("targetvisuals.option.lowHealthColor", () -> cfg.lowHealthColor, c -> cfg.lowHealthColor = c, false, col1, 6);
-			}
+				case HUD -> {
+					toggle("targetvisuals.option.speedLines", () -> cfg.speedLines, v -> cfg.speedLines = v, col1, 0);
+					slider("targetvisuals.option.speedLinesOpacity", cfg.speedLinesOpacity, 0.1F, 1.0F,
+						v -> cfg.speedLinesOpacity = v, col2, 0, ConfigScreen::percent);
+					toggle("targetvisuals.option.watermark", () -> cfg.watermark, v -> cfg.watermark = v, col1, 1);
+					cycle("targetvisuals.option.watermarkPosition", () -> cfg.watermarkPosition,
+						Config.WatermarkPosition.values(), s -> cfg.watermarkPosition = s, col2, 1);
+					toggle("targetvisuals.option.watermarkFps", () -> cfg.watermarkFps, v -> cfg.watermarkFps = v, col1, 2);
+					toggle("targetvisuals.option.watermarkPing", () -> cfg.watermarkPing, v -> cfg.watermarkPing = v, col2, 2);
+					slider("targetvisuals.option.watermarkOpacity", cfg.watermarkOpacity, 0.2F, 1.0F,
+						v -> cfg.watermarkOpacity = v, col1, 3, ConfigScreen::percent);
+					toggle("targetvisuals.option.watermarkGlow", () -> cfg.watermarkGlow, v -> cfg.watermarkGlow = v, col2, 3);
+					toggle("targetvisuals.option.statusBar", () -> cfg.statusBar, v -> cfg.statusBar = v, col1, 4);
+					toggle("targetvisuals.option.potionStatus", () -> cfg.potionStatus, v -> cfg.potionStatus = v, col2, 4);
+					toggle("targetvisuals.option.infoHud", () -> cfg.infoHud, v -> cfg.infoHud = v, col1, 5);
+					toggle("targetvisuals.option.infoFps", () -> cfg.infoFps, v -> cfg.infoFps = v, col2, 5);
+					toggle("targetvisuals.option.infoPing", () -> cfg.infoPing, v -> cfg.infoPing = v, col1, 6);
+					toggle("targetvisuals.option.infoCoords", () -> cfg.infoCoords, v -> cfg.infoCoords = v, col2, 6);
+					toggle("targetvisuals.option.infoTime", () -> cfg.infoTime, v -> cfg.infoTime = v, col1, 7);
+					toggle("targetvisuals.option.armorHud", () -> cfg.armorHud, v -> cfg.armorHud = v, col2, 7);
+					toggle("targetvisuals.option.damageFlash", () -> cfg.damageFlash, v -> cfg.damageFlash = v, col1, 8);
+					slider("targetvisuals.option.damageFlashOpacity", cfg.damageFlashOpacity, 0.05F, 0.8F,
+						v -> cfg.damageFlashOpacity = v, col2, 8, ConfigScreen::percent);
+					toggle("targetvisuals.option.lowHealthVignette", () -> cfg.lowHealthVignette, v -> cfg.lowHealthVignette = v, col1, 9);
+					slider("targetvisuals.option.lowHealthThreshold", cfg.lowHealthThreshold, 1, 10,
+						v -> cfg.lowHealthThreshold = (int) Math.round(v), col2, 9, v -> ((int) Math.round(v)) + " \u2665");
+					colorButton("targetvisuals.option.lowHealthColor", () -> cfg.lowHealthColor, c -> cfg.lowHealthColor = c, false, col1, 10);
+				}
 			case CROSSHAIR -> {
 				toggle("targetvisuals.option.customCrosshair", () -> cfg.customCrosshair, v -> cfg.customCrosshair = v, col1, 0);
 				cycle("targetvisuals.option.crosshairStyle", () -> cfg.crosshairStyle,

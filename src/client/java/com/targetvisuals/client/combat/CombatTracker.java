@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Random;
 
 import com.targetvisuals.client.effect.Effects;
+import com.targetvisuals.client.effect.HitEffects;
 import com.targetvisuals.config.Config;
 
 import net.minecraft.client.Minecraft;
@@ -106,7 +107,7 @@ public final class CombatTracker {
 			Entity target = mc.level.getEntity(pending.entityId);
 			if (target instanceof LivingEntity living) {
 				if (living.getHealth() < pending.health || living.deathTime > 0) {
-					onHitConfirmed(mc.player, living);
+					onHitConfirmed(mc.player, living, pending.health);
 					pending = null;
 				} else if (--pending.ticksLeft <= 0) {
 					pending = null;
@@ -162,7 +163,7 @@ public final class CombatTracker {
 		}
 	}
 
-	private static void onHitConfirmed(LocalPlayer player, LivingEntity target) {
+	private static void onHitConfirmed(LocalPlayer player, LivingEntity target, float previousHealth) {
 		Config cfg = Config.get();
 		hitmarkerTicks = 6;
 
@@ -175,9 +176,20 @@ public final class CombatTracker {
 		double ty = target.getY() + target.getBbHeight() * 0.5;
 		double tz = target.getZ();
 
+		boolean crit = !player.onGround() && player.fallDistance > 0.0;
+
+		// PulseVisuals-стиль: фигура попадания + число урона.
+		HitEffects.spawnHit(tx, ty, tz, cfg.hitEffectStyle, cfg.sparkColor, crit);
+		if (cfg.damageNumbers) {
+			int damage = Math.max(1, Math.round(previousHealth - target.getHealth()));
+			if (target.deathTime > 0) {
+				damage = Math.max(damage, Math.round(target.getMaxHealth()));
+			}
+			HitEffects.spawnDamageNumber(tx, ty + 0.4, tz, damage, crit);
+		}
+
 		if (cfg.attackSparks) {
 			// Искры попадания: криты + цветные частицы.
-			boolean crit = !player.onGround() && player.fallDistance > 0.0;
 			int count = crit ? 12 : 8;
 			for (int i = 0; i < count; i++) {
 				double angle = RANDOM.nextDouble() * Math.PI * 2.0;

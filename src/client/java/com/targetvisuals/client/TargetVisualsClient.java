@@ -40,6 +40,10 @@ public final class TargetVisualsClient implements ClientModInitializer {
 
 		AttackEntityCallback.EVENT.register(CombatTracker::onAttack);
 
+		// Частицы при разрушении блока (чистая косметика, только клиент).
+		net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents.AFTER.register(
+			ClientLogic::onBlockBreak);
+
 		// Мировые эффекты: кольца, следы, подсветка блока.
 		// Рисуем в поддерживаемом Fabric-событии через ванильный MultiBufferSource —
 		// это гарантирует совместимость с VulkanMod (никакого прямого GL).

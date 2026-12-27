@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.targetvisuals.client.combat.CombatTracker;
+import com.targetvisuals.client.effect.HitEffects;
+import com.targetvisuals.client.render.ProjectionUtil;
 import com.targetvisuals.config.Config;
 
 import net.minecraft.client.DeltaTracker;
@@ -11,16 +13,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * Весь собственный HUD в одном слое (рисуется после ванильного):
- * урон-вспышка, виньетка низкого здоровья, скоростные линии,
- * хитмаркер, инфо-панель, броня и Target HUD.
+ * вотермарк, урон-вспышка, виньетка низкого здоровья, скоростные линии,
+ * хитмаркер, повреждённые числа, инфо-панель, броня, панель состояния,
+ * эффекты и Target HUD.
  */
 public final class HudRenderer {
 
@@ -39,9 +43,13 @@ public final class HudRenderer {
 		renderLowHealthVignette(g, player, cfg, w, h, pt);
 		renderSpeedLines(g, player, cfg, w, h, pt);
 		renderHitmarker(g, cfg, w, h, pt);
-		renderInfoHud(g, mc, cfg, w);
-		renderArmorHud(g, mc, player, cfg, w, h);
+		renderDamageNumbers(g, mc, cfg, pt);
+		renderInfoHud(g, mc, cfg);
+		renderStatusBar(g, mc, player, cfg);
+		renderPotionStatus(g, mc, player, cfg);
+		renderArmorHud(g, mc, player, cfg, w);
 		renderTargetHud(g, mc, cfg, w, h, pt);
+		Watermark.render(g, tickCounter);
 	}
 
 	// ---------- Урон ----------
@@ -52,7 +60,7 @@ public final class HudRenderer {
 		}
 		float progress = Mth.clamp((player.hurtTime - pt) / player.hurtDuration, 0.0F, 1.0F);
 		float alpha = progress * cfg.damageFlashOpacity;
-		g.fill(0, 0, w, h, ARGB.colorFromFloat(alpha * 0.7F, 1.0F, 0.12F, 0.12F));
+		g.fill(0, 0, w, h, RenderHudUtil.argb(alpha * 0.7F, 1.0F, 0.12F, 0.12F));
 	}
 
 	private static void renderLowHealthVignette(GuiGraphics g, LocalPlayer player, Config cfg, int w, int h, float pt) {
@@ -153,15 +161,44 @@ public final class HudRenderer {
 		}
 	}
 
+	// ---------- Повреждённые числа (PulseVisuals-стиль) ----------
+
+	private static void renderDamageNumbers(GuiGraphics g, Minecraft mc, Config cfg, float pt) {
+		if (!cfg.damageNumbers || HitEffects.damageNumbers().isEmpty()) {
+			return;
+		}
+		Font font = mc.font;
+		for (HitEffects.DamageNumber n : HitEffects.damageNumbers()) {
+			float[] screen = ProjectionUtil.project(n.x, n.y, n.z);
+			if (screen == null) {
+				continue;
+			}
+			float lifeF = Mth.clamp(n.life / 40.0F, 0.0F, 1.0F);
+			// Всплытие: поднимаемся и прозрачность.
+			int rise = (int) ((1.0F - lifeF) * 26.0F);
+			float alpha = lifeF;
+			String text = String.valueOf(n.value);
+			int color = RenderHudUtil.argb(alpha, n.crit ? cfg.hitMarkerColor : n.color);
+			int shadow = RenderHudUtil.argb(alpha * 0.5F, 0xFF000000);
+			int x = (int) screen[0] - font.width(text) / 2;
+			int y = (int) screen[1] - 8 - rise;
+			g.drawString(font, text, x, y + 1, shadow, false);
+			g.drawString(font, text, x, y - 1, shadow, false);
+			g.drawString(font, text, x, y, color, true);
+		}
+	}
+
 	// ---------- Инфо-панель ----------
 
-	private static void renderInfoHud(GuiGraphics g, Minecraft mc, Config cfg, int w) {
+	private static void renderInfoHud(GuiGraphics g, Minecraft mc, Config cfg) {
 		if (!cfg.infoHud) {
 			return;
 		}
-		List<String> lines = new ArrayList<>(4);
+		List<int[]> lines = new ArrayList<>();
+		List<String> texts = new ArrayList<>();
 		if (cfg.infoFps) {
-			lines.add("FPS: " + mc.getFps());
+			texts.add("FPS: " + mc.getFps());
+			lines.add(new int[] {0xFF66FF66});
 		}
 		if (cfg.infoPing) {
 			int ping = -1;
@@ -171,34 +208,127 @@ public final class HudRenderer {
 					ping = info.getLatency();
 				}
 			}
-			lines.add("Ping: " + (ping >= 0 ? ping + " ms" : "-"));
+			texts.add("Ping: " + (ping >= 0 ? ping + " ms" : "-"));
+			int pingColor = ping < 50 ? 0xFF66FF66 : ping < 100 ? 0xFFFFDD55 : 0xFFFF6666;
+			lines.add(new int[] {pingColor});
 		}
 		if (cfg.infoCoords && mc.player != null) {
-			lines.add(String.format("XYZ: %.0f / %.0f / %.0f", mc.player.getX(), mc.player.getY(), mc.player.getZ()));
+			texts.add(String.format("XYZ: %.0f / %.0f / %.0f", mc.player.getX(), mc.player.getY(), mc.player.getZ()));
+			lines.add(new int[] {0xFF66E0FF});
 		}
 		if (cfg.infoTime && mc.level != null) {
-			int hour = (int) ((mc.level.getDayTime() % 24000L) / 1000L + 6) % 24;
-			int minute = (int) ((mc.level.getDayTime() % 24000L % 1000L) / 1000.0 * 60.0);
-			lines.add(String.format("Time: %02d:%02d", hour, minute));
+			int dayTime = (int) (mc.level.getDayTime() % 24000L);
+			int hour = (dayTime / 1000 + 6) % 24;
+			int minute = (int) ((dayTime % 1000) / 1000.0 * 60.0);
+			texts.add(String.format("Time: %02d:%02d", hour, minute));
+			lines.add(new int[] {0xFFFFFFFF});
 		}
-		if (lines.isEmpty()) {
+		if (texts.isEmpty()) {
 			return;
 		}
 
 		Font font = mc.font;
 		int x = 4;
 		int y = 4;
-		for (String line : lines) {
-			int textWidth = font.width(line);
-			g.fill(x - 2, y - 2, x + textWidth + 2, y + 10, 0x70000000);
-			g.drawString(font, line, x, y, 0xFFFFFFFF, true);
-			y += 12;
+		int widest = 0;
+		for (String line : texts) {
+			widest = Math.max(widest, font.width(line));
 		}
+		RenderHudUtil.panel(g, x - 2, y - 2, widest + 8, texts.size() * 12 + 4, 0.55F, 0xFF3CE0FF);
+		for (int i = 0; i < texts.size(); i++) {
+			g.drawString(font, texts.get(i), x, y + i * 12, lines.get(i)[0], true);
+		}
+	}
+
+	// ---------- Панель состояния (здоровье/еда/воздух) ----------
+
+	private static void renderStatusBar(GuiGraphics g, Minecraft mc, LocalPlayer player, Config cfg) {
+		if (!cfg.statusBar) {
+			return;
+		}
+		Font font = mc.font;
+		int barW = 160;
+		int barH = 8;
+		int x = 4;
+		int y = mc.getWindow().getGuiScaledHeight() - 12 * 4 - 6;
+
+		// Здоровье (с поглощением).
+		float health = player.getHealth() + player.getAbsorptionAmount();
+		float maxHealth = Math.max(1.0F, player.getMaxHealth());
+		int hpColor = health / maxHealth > 0.5F ? 0xFF55FF55 : health / maxHealth > 0.25F ? 0xFFFFDD55 : 0xFFFF5555;
+		RenderHudUtil.bar(g, x, y, barW, barH, health / maxHealth, RenderHudUtil.argb(1.0F, hpColor));
+		drawBarLabel(g, font, x, y - 11, "HP " + (int) health + "/" + (int) maxHealth, 0xFFFFFFFF);
+		y += 20;
+
+		// Еда.
+		int food = player.getFoodData().getFoodLevel();
+		float saturation = player.getFoodData().getSaturationLevel();
+		float foodFrac = Mth.clamp(food / 20.0F, 0.0F, 1.0F);
+		RenderHudUtil.bar(g, x, y, barW, barH, foodFrac, RenderHudUtil.argb(1.0F, 0xFFFFDD55));
+		drawBarLabel(g, font, x, y - 11, "Food " + food, 0xFFFFDD55);
+		y += 20;
+
+		// Воздух.
+		int air = player.getAirSupply();
+		int maxAir = Math.max(1, player.getMaxAirSupply());
+		if (air < maxAir) {
+			RenderHudUtil.bar(g, x, y, barW, barH, air / (float) maxAir, RenderHudUtil.argb(1.0F, 0xFF66C8FF));
+			drawBarLabel(g, font, x, y - 11, "Air " + air, 0xFF66C8FF);
+		}
+	}
+
+	private static void drawBarLabel(GuiGraphics g, Font font, int x, int y, String text, int color) {
+		g.drawString(font, text, x, y, color, true);
+	}
+
+	// ---------- Эффекты (зелье) ----------
+
+	private static void renderPotionStatus(GuiGraphics g, Minecraft mc, LocalPlayer player, Config cfg) {
+		if (!cfg.potionStatus) {
+			return;
+		}
+		var effects = player.getActiveEffects();
+		if (effects.isEmpty()) {
+			return;
+		}
+		Font font = mc.font;
+		List<MobEffectInstance> list = new ArrayList<>(effects);
+
+		int iconSize = 20;
+		int x = 4;
+		int y = 4;
+		int rows = Math.min(list.size(), 6);
+		for (int i = 0; i < rows; i++) {
+			MobEffectInstance effect = list.get(i);
+			MobEffect mob = effect.getEffect();
+			int effectRgb = mob.getColor() & 0xFFFFFF;
+			int color = RenderHudUtil.argb(1.0F, effectRgb);
+			RenderHudUtil.panel(g, x, y, iconSize, iconSize, 0.55F, effectRgb);
+			// Значок эффекта — просвечиваемая точка цвета эффекта.
+			g.fill(x + iconSize / 2 - 4, y + iconSize / 2 - 4, x + iconSize / 2 + 4, y + iconSize / 2 + 4, color);
+			String name = mob.getDisplayName().getString();
+			int duration = effect.getDuration();
+			String time = duration >= 20 * 60 ? "∞" : formatDuration(duration);
+			String text = name + " " + time;
+			g.drawString(font, text, x + iconSize + 5, y + 5, 0xFFEEEEEE, true);
+			x += iconSize + 5 + font.width(text) + 8;
+			if (x > mc.getWindow().getGuiScaledWidth() - 60) {
+				x = 4;
+				y += iconSize + 2;
+			}
+		}
+	}
+
+	private static String formatDuration(int ticks) {
+		int total = Math.max(0, ticks) / 20;
+		int m = total / 60;
+		int s = total % 60;
+		return String.format("%d:%02d", m, s);
 	}
 
 	// ---------- Броня ----------
 
-	private static void renderArmorHud(GuiGraphics g, Minecraft mc, LocalPlayer player, Config cfg, int w, int h) {
+	private static void renderArmorHud(GuiGraphics g, Minecraft mc, LocalPlayer player, Config cfg, int w) {
 		if (!cfg.armorHud) {
 			return;
 		}
@@ -217,9 +347,8 @@ public final class HudRenderer {
 			int dmg = stack.getDamageValue();
 			if (max > 0) {
 				float frac = Mth.clamp(1.0F - dmg / (float) max, 0.0F, 1.0F);
-				g.fill(x - 1, y + 17, x + 17, y + 19, 0xA0000000);
 				int barColor = frac > 0.5F ? 0xFF55FF55 : frac > 0.25F ? 0xFFFFDD55 : 0xFFFF5555;
-				g.fill(x, y + 17, x + (int) (16 * frac), y + 18, barColor);
+				RenderHudUtil.bar(g, x, y + 17, 16, 2, frac, RenderHudUtil.argb(1.0F, barColor));
 				int percent = Mth.floor(frac * 100.0F);
 				String text = percent + "%";
 				g.drawString(font, text, x - font.width(text) - 3, y + 5, 0xFFDDDDDD, true);
@@ -247,27 +376,30 @@ public final class HudRenderer {
 		String distText = String.format("%.1f m", distance);
 
 		int panelW = 150;
-		int panelH = 30;
+		int panelH = 32;
 		int x0 = (w - panelW) / 2;
-		int y0 = h - 66;
+		int y0 = h - 68;
 
-		g.fill(x0, y0, x0 + panelW, y0 + panelH, (int) (alpha * 160) << 24);
-		g.fill(x0, y0, x0 + 2, y0 + panelH, (int) (alpha * 255) << 24 | (cfg.hitMarkerColor & 0xFFFFFF));
+		int borderColor = cfg.hitMarkerColor & 0xFFFFFF;
+		// Пульсация рамки от хитмаркера.
+		if (CombatTracker.hitmarkerTicks > 0) {
+			borderColor = cfg.critRingColor & 0xFFFFFF;
+		}
+		RenderHudUtil.panel(g, x0, y0, panelW, panelH, alpha, borderColor);
 
-		int nameColor = (int) (alpha * 255) << 24 | 0xFFFFFF;
-		g.drawString(font, name, x0 + 6, y0 + 4, nameColor, true);
+		int nameColor = RenderHudUtil.argb(alpha, 0xFFFFFFFF);
+		g.drawString(font, name, x0 + 6, y0 + 5, nameColor, true);
 		int distWidth = font.width(distText);
-		g.drawString(font, distText, x0 + panelW - distWidth - 5, y0 + 4, (int) (alpha * 220) << 24 | 0xAAAAAA, true);
+		g.drawString(font, distText, x0 + panelW - distWidth - 5, y0 + 5, RenderHudUtil.argb(alpha * 0.85F, 0xFFAAAAAA), true);
 
 		int barX = x0 + 6;
-		int barY = y0 + 17;
+		int barY = y0 + 19;
 		int barW = panelW - 12;
-		g.fill(barX, barY, barX + barW, barY + 6, (int) (alpha * 180) << 24);
 		int hpColor = frac > 0.5F ? 0xFF55FF55 : frac > 0.25F ? 0xFFFFDD55 : 0xFFFF5555;
-		g.fill(barX, barY, barX + (int) (barW * frac), barY + 6, (int) (alpha * 255) << 24 | (hpColor & 0xFFFFFF));
+		RenderHudUtil.bar(g, barX, barY, barW, 5, frac, RenderHudUtil.argb(alpha, hpColor));
 
 		int hpWidth = font.width(hpText);
-		g.drawString(font, hpText, x0 + (panelW - hpWidth) / 2, y0 + 21 - 1, (int) (alpha * 255) << 24 | 0xFFFFFF, true);
+		g.drawString(font, hpText, x0 + (panelW - hpWidth) / 2, y0 + 22, RenderHudUtil.argb(alpha, 0xFFFFFFFF), true);
 	}
 
 	private HudRenderer() {

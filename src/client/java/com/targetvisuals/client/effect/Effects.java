@@ -5,9 +5,10 @@ import java.util.Random;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.level.Level;
 
 /**
- * Эффекты частиц общего назначения (убийства и т.п.).
+ * Эффекты частиц общего назначения (убийства, разрушение блоков и т.п.).
  */
 public final class Effects {
 
@@ -39,6 +40,24 @@ public final class Effects {
 			mc.player.level().addParticle(new DustParticleOptions(color & 0xFFFFFF, 1.4F),
 				x, y + 0.4, z,
 				Math.cos(angle) * speed, 0.04 + RANDOM.nextDouble() * 0.1, Math.sin(angle) * speed);
+		}
+	}
+
+	/** Вспышка при разрушении блока: пыль + цветные криты. */
+	public static void blockBreakEffect(Level level, double x, double y, double z, int color) {
+		for (int i = 0; i < 8; i++) {
+			double angle = RANDOM.nextDouble() * Math.PI * 2.0;
+			double speed = 0.03 + RANDOM.nextDouble() * 0.1;
+			level.addParticle(ParticleTypes.CRIT,
+				x + 0.5, y + 0.5, z + 0.5,
+				Math.cos(angle) * speed, 0.06 + RANDOM.nextDouble() * 0.12, Math.sin(angle) * speed);
+		}
+		for (int i = 0; i < 5; i++) {
+			double angle = RANDOM.nextDouble() * Math.PI * 2.0;
+			double speed = 0.03 + RANDOM.nextDouble() * 0.09;
+			level.addParticle(new DustParticleOptions(color & 0xFFFFFF, 1.1F),
+				x + 0.5, y + 0.5, z + 0.5,
+				Math.cos(angle) * speed, 0.05 + RANDOM.nextDouble() * 0.1, Math.sin(angle) * speed);
 		}
 	}
 

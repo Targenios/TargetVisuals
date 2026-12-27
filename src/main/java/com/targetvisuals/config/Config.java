@@ -18,9 +18,15 @@ import org.slf4j.LoggerFactory;
  */
 public final class Config {
 
-	public enum JumpCircleStyle { CIRCLE, DOUBLE, SPIRAL }
+	public enum JumpCircleStyle { CIRCLE, DOUBLE, SPIRAL, PARTICLE }
 
 	public enum CrosshairStyle { CROSS, DOT, CIRCLE }
+
+	public enum HitEffectStyle { BURST, RING, UPWARD }
+
+	public enum TrailStyle { LINE, GLOW, RAINBOW }
+
+	public enum WatermarkPosition { TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT }
 
 	private static final Logger LOGGER = LoggerFactory.getLogger("targetvisuals");
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -34,9 +40,16 @@ public final class Config {
 	public int hitMarkerColor = 0xFFFF5555;
 	public boolean attackSparks = true;
 	public int sparkColor = 0xFF66E0FF;
+	public HitEffectStyle hitEffectStyle = HitEffectStyle.RING;
+	public boolean critRing = true;
+	public int critRingColor = 0xFFFFAA44;
+	public boolean damageNumbers = true;
+	public int damageNumberColor = 0xFFFFFFFF;
 	public boolean killEffect = true;
 	public int killColor = 0xFFE0FF66;
 	public boolean targetHud = true;
+	public boolean blockBreakParticles = true;
+	public int blockBreakColor = 0xFFC8C8E0;
 
 	// ---------- Мир ----------
 	public boolean jumpCircle = true;
@@ -50,6 +63,11 @@ public final class Config {
 	public boolean footstepDust = true;
 	public boolean projectileTrails = true;
 	public int trailColor = 0xFF7FF0FF;
+	public TrailStyle trailStyle = TrailStyle.LINE;
+	public boolean selfHalo = false;
+	public int haloColor = 0xFF9BE8FF;
+	public float haloSize = 1.0F;
+	public float selfHaloOpacity = 0.9F;
 	public boolean blockOverlay = true;
 	public boolean blockFill = true;
 	public int blockOutlineColor = 0xFF3CE0FF;
@@ -70,6 +88,14 @@ public final class Config {
 	// ---------- HUD ----------
 	public boolean speedLines = true;
 	public float speedLinesOpacity = 0.5F;
+	public boolean watermark = true;
+	public WatermarkPosition watermarkPosition = WatermarkPosition.TOP_RIGHT;
+	public boolean watermarkFps = true;
+	public boolean watermarkPing = true;
+	public float watermarkOpacity = 0.8F;
+	public boolean watermarkGlow = true;
+	public boolean statusBar = true;
+	public boolean potionStatus = true;
 	public boolean infoHud = false;
 	public boolean infoFps = true;
 	public boolean infoPing = true;

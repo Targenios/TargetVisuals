@@ -1,15 +1,21 @@
 package com.targetvisuals.client;
 
 import com.targetvisuals.client.combat.CombatTracker;
+import com.targetvisuals.client.effect.Effects;
 import com.targetvisuals.client.effect.Fullbright;
+import com.targetvisuals.client.effect.HitEffects;
 import com.targetvisuals.client.screen.ConfigScreen;
 import com.targetvisuals.client.world.BlockOverlay;
 import com.targetvisuals.client.world.JumpEffects;
 import com.targetvisuals.client.world.MovementParticles;
+import com.targetvisuals.client.world.SelfHalo;
 import com.targetvisuals.client.world.Trails;
+import com.targetvisuals.config.Config;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 
 /**
@@ -44,6 +50,7 @@ public final class ClientLogic {
 		MovementParticles.tick(player);
 		CombatTracker.tick();
 		Trails.tick();
+		HitEffects.tick();
 		Fullbright.tick();
 	}
 
@@ -54,13 +61,26 @@ public final class ClientLogic {
 		}
 		JumpEffects.render(context);
 		Trails.render(context);
+		HitEffects.render(context);
+		SelfHalo.render(context);
 		BlockOverlay.render(context);
+	}
+
+	/** Частицы при разрушении блока (косметика, клиентский событий). */
+	public static void onBlockBreak(Level world, LocalPlayer player, BlockPos pos,
+			net.minecraft.world.level.block.state.BlockState state) {
+		Config cfg = Config.get();
+		if (!cfg.blockBreakParticles || !(player == Minecraft.getInstance().player)) {
+			return;
+		}
+		Effects.blockBreakEffect(world, pos.getX(), pos.getY(), pos.getZ(), cfg.blockBreakColor);
 	}
 
 	public static void reset() {
 		JumpEffects.clear();
 		CombatTracker.clear();
 		Trails.clear();
+		HitEffects.clear();
 		MovementParticles.reset();
 		Fullbright.reset();
 	}

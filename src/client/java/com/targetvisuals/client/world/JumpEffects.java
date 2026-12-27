@@ -106,6 +106,20 @@ public final class JumpEffects {
 			player.getX(), player.getY() + 0.03, player.getZ(),
 			cfg.jumpCircleColor, cfg.jumpCircleStyle,
 			0.09, 2.4, 2.0F, false));
+
+		// Стиль PARTICLE: кольцо из частиц вокруг игрока.
+		if (cfg.jumpCircleStyle == Config.JumpCircleStyle.PARTICLE) {
+			int rgb = cfg.jumpCircleColor;
+			for (int i = 0; i < 14; i++) {
+				double angle = (i / 14.0) * Math.PI * 2.0 + RANDOM.nextDouble() * 0.2;
+				double r = 0.6 + RANDOM.nextDouble() * 0.4;
+				player.level().addParticle(new DustParticleOptions(rgb & 0xFFFFFF, 1.2F),
+					player.getX() + Math.cos(angle) * r,
+					player.getY() + 0.2 + RANDOM.nextDouble() * 0.3,
+					player.getZ() + Math.sin(angle) * r,
+					0.0, 0.05 + RANDOM.nextDouble() * 0.08, 0.0);
+			}
+		}
 	}
 
 	private static void spawnLanding(LocalPlayer player) {

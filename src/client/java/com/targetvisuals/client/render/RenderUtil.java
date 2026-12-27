@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.util.ARGB;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -41,12 +42,35 @@ public final class RenderUtil {
 	public static void polyline(PoseStack pose, VertexConsumer buf,
 								float[][] points, float[] alphas,
 								int rgb, float width) {
+		polylineAlpha(pose, buf, points, alphas, 1.0F, rgb, width);
+	}
+
+	/** Полилиния со масштабированной альфой (для слоёв свечения). */
+	public static void polylineAlpha(PoseStack pose, VertexConsumer buf,
+									float[][] points, float[] alphas, float alphaScale,
+									int rgb, float width) {
 		PoseStack.Pose p = pose.last();
 		for (int i = 0; i + 1 < points.length; i++) {
-			int color = ARGB.colorFromFloat(alphas[i], (rgb >> 16 & 255) / 255.0F, (rgb >> 8 & 255) / 255.0F, (rgb & 255) / 255.0F);
+			int color = ARGB.colorFromFloat(Mth.clamp(alphas[i] * alphaScale, 0.0F, 1.0F),
+				(rgb >> 16 & 255) / 255.0F, (rgb >> 8 & 255) / 255.0F, (rgb & 255) / 255.0F);
 			buf.addVertex(p, points[i][0], points[i][1], points[i][2]).setColor(color).setNormal(p, 0.0F, 1.0F, 0.0F).setLineWidth(width);
 			buf.addVertex(p, points[i + 1][0], points[i + 1][1], points[i + 1][2]).setColor(color).setNormal(p, 0.0F, 1.0F, 0.0F).setLineWidth(width);
 		}
+	}
+
+	/** RGB-цвет по хуту 0..1 с альфой 0..1 (радужные следы). */
+	public static int rgbFromHue(float hue, float alpha) {
+		float h = (hue % 1.0F + 1.0F) % 1.0F * 6.0F;
+		float c = 1.0F;
+		float x = c * (1.0F - Math.abs(h % 2.0F - 1.0F));
+		float r, g, b;
+		if (h < 1.0F) { r = c; g = x; b = 0.0F; }
+		else if (h < 2.0F) { r = x; g = c; b = 0.0F; }
+		else if (h < 3.0F) { r = 0.0F; g = c; b = x; }
+		else if (h < 4.0F) { r = 0.0F; g = x; b = c; }
+		else if (h < 5.0F) { r = x; g = 0.0F; b = c; }
+		else { r = c; g = 0.0F; b = x; }
+		return ARGB.colorFromFloat(Mth.clamp(alpha, 0.0F, 1.0F), r, g, b);
 	}
 
 	/**

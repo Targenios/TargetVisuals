@@ -116,7 +116,27 @@ public final class Trails {
 				alphas[i] = 0.15F + 0.65F * (i / (float) (n - 1));
 				i++;
 			}
-			RenderUtil.polyline(pose, buf, points, alphas, cfg.trailColor & 0xFFFFFF, 1.5F);
+			int rgb = cfg.trailColor & 0xFFFFFF;
+			switch (cfg.trailStyle) {
+				case GLOW -> {
+					// Широкое свечение + тонкая яркая линия поверх.
+					RenderUtil.polylineAlpha(pose, buf, points, alphas, 0.45F, rgb, 4.5F);
+					RenderUtil.polyline(pose, buf, points, alphas, rgb, 1.5F);
+				}
+				case RAINBOW -> {
+					PoseStack.Pose p = pose.last();
+					float baseHue = (mc.player.tickCount * 0.04F) % 1.0F;
+					for (int s = 0; s + 1 < n; s++) {
+						float hue = (baseHue + s / (float) n) % 1.0F;
+						int col = RenderUtil.rgbFromHue(hue, alphas[s]);
+						buf.addVertex(p, points[s][0], points[s][1], points[s][2])
+							.setColor(col).setNormal(p, 0.0F, 1.0F, 0.0F).setLineWidth(2.0F);
+						buf.addVertex(p, points[s + 1][0], points[s + 1][1], points[s + 1][2])
+							.setColor(col).setNormal(p, 0.0F, 1.0F, 0.0F).setLineWidth(2.0F);
+					}
+				}
+				case LINE -> RenderUtil.polyline(pose, buf, points, alphas, rgb, 1.5F);
+			}
 		}
 		pose.popPose();
 	}

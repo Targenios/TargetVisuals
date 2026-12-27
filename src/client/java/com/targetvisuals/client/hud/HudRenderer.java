@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.effect.MobEffect;
@@ -60,7 +61,7 @@ public final class HudRenderer {
 		}
 		float progress = Mth.clamp((player.hurtTime - pt) / player.hurtDuration, 0.0F, 1.0F);
 		float alpha = progress * cfg.damageFlashOpacity;
-		g.fill(0, 0, w, h, RenderHudUtil.argb(alpha * 0.7F, 1.0F, 0.12F, 0.12F));
+		g.fill(0, 0, w, h, ARGB.colorFromFloat(alpha * 0.7F, 1.0F, 0.12F, 0.12F));
 	}
 
 	private static void renderLowHealthVignette(GuiGraphics g, LocalPlayer player, Config cfg, int w, int h, float pt) {
@@ -300,7 +301,7 @@ public final class HudRenderer {
 		int rows = Math.min(list.size(), 6);
 		for (int i = 0; i < rows; i++) {
 			MobEffectInstance effect = list.get(i);
-			MobEffect mob = effect.getEffect();
+			MobEffect mob = effect.getEffect().value();
 			int effectRgb = mob.getColor() & 0xFFFFFF;
 			int color = RenderHudUtil.argb(1.0F, effectRgb);
 			RenderHudUtil.panel(g, x, y, iconSize, iconSize, 0.55F, effectRgb);

@@ -31,7 +31,7 @@ public final class ProjectionUtil {
 		Camera camera = mc.gameRenderer.getMainCamera();
 		GameRenderer renderer = mc.gameRenderer;
 
-		float fov = ((Double) mc.options.fov().get()).floatValue();
+		float fov = ((Integer) mc.options.fov().get()).floatValue();
 		if (fov <= 0.0F) {
 			fov = 70.0F;
 		}
@@ -40,7 +40,7 @@ public final class ProjectionUtil {
 
 		Quaternionf inverse = camera.rotation().conjugate(new Quaternionf());
 		Matrix4f view = new Matrix4f()
-			.translate(-camera.position().x(), -camera.position().y(), -camera.position().z())
+			.translate((float) -camera.position().x(), (float) -camera.position().y(), (float) -camera.position().z())
 			.rotate(inverse);
 		view.transformPosition(p);
 
@@ -48,7 +48,7 @@ public final class ProjectionUtil {
 		projection.transformPosition(p);
 
 		// Плоскость проекции: x и y в [-1, 1], z (глубина) в [-1, 1].
-		if (p.z < -1.0F || p.z > 1.0F || p.w == 0.0F) {
+		if (p.z < -1.0F || p.z > 1.0F) {
 			return null;
 		}
 		float ndcX = p.x * 0.5F + 0.5F;

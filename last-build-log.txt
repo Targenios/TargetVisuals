@@ -1,58 +1,117 @@
-Fetching distribution.
-Downloading https://services.gradle.org/distributions/gradle-9.9.4-bin.zip
-............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%............90%.............100%
-
-Welcome to Gradle 9.9.4!
-
-Here are the highlights of this release:
- - Performance improvements for Kotlin DSL compilation
- - Test filtering for non-method JUnit Platform tests
- - Wrapper settings preserved on upgrade
- - Predefined groups in the Problems API
-
-For more details see https://docs.gradle.org/9.9.4/release-notes.html
-
-Starting a Gradle Daemon (subsequent builds will be faster)
-Calculating task graph as no cached configuration is available for tasks: build
-
-> Configure project :
-Fabric Loom: 1.20.2
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Using of the official minecraft mappings is at your own risk!
-Please make sure to read and understand the following license:
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Cannot remap modifiers because it does not exist in any of the targets [] or their parents.
-
-> Task :processIncludeJars
-> Task :processClientResources
-> Task :processTestResources NO-SOURCE
-> Task :validateAccessWidener NO-SOURCE
-> Task :processResources
-> Task :sourcesJar
-> Task :remapSourcesJar
-> Task :compileJava
-> Task :classes
-
-> Task :compileClientJava FAILED
-/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/hud/HudRenderer.java:135: error: ';' expected
-		}
-		 ^
-1 error
-
-[Incubating] Problems report is available at: file:///home/runner/work/TargetVisuals/TargetVisuals/build/reports/problems/problems-report.html
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':compileClientJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
-> Compilation failed; see the compiler output below.
-  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/hud/HudRenderer.java:135: error: ';' expected
-  		}
-  		 ^
-  1 error
+  		return super.mouseClicked(mouseX, mouseY, button);
+  		            ^
+    required: MouseButtonEvent,boolean
+    found:    double,double,int
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:666: error: method does not override or implement a method from a supertype
+  	@Override
+  	^
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:675: error: method mouseDragged in interface ContainerEventHandler cannot be applied to given types;
+  		return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+  		            ^
+    required: MouseButtonEvent,double,double
+    found:    double,double,int,double,double
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:678: error: method does not override or implement a method from a supertype
+  	@Override
+  	^
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:681: error: method mouseReleased in interface ContainerEventHandler cannot be applied to given types;
+  		return super.mouseReleased(mouseX, mouseY, button);
+  		            ^
+    required: MouseButtonEvent
+    found:    double,double,int
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:684: error: method does not override or implement a method from a supertype
+  	@Override
+  	^
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:687: error: method charTyped in class EditBox cannot be applied to given types;
+  			return this.search.charTyped(typedChar, modifiers);
+  			                  ^
+    required: CharacterEvent
+    found:    char,int
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:689: error: method charTyped in interface ContainerEventHandler cannot be applied to given types;
+  		return super.charTyped(typedChar, modifiers);
+  		            ^
+    required: CharacterEvent
+    found:    char,int
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:692: error: method does not override or implement a method from a supertype
+  	@Override
+  	^
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:695: error: method keyPressed in class EditBox cannot be applied to given types;
+  			return this.search.keyPressed(keyCode, scanCode, modifiers);
+  			                  ^
+    required: KeyEvent
+    found:    int,int,int
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:701: error: method keyPressed in class Screen cannot be applied to given types;
+  		return super.keyPressed(keyCode, scanCode, modifiers);
+  		            ^
+    required: KeyEvent
+    found:    int,int,int
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/ToggleSwitch.java:15: error: ToggleSwitch is not abstract and does not override abstract method renderContents(GuiGraphics,int,int,float) in AbstractButton
+  public class ToggleSwitch extends AbstractButton {
+         ^
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/ToggleSwitch.java:35: error: render(GuiGraphics,int,int,float) in ToggleSwitch cannot override render(GuiGraphics,int,int,float) in AbstractWidget
+  	public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+  	            ^
+    overridden method is final
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/ToggleSwitch.java:39: error: cannot find symbol
+  		graphics.drawString(this.minecraft.font, this.getMessage(), this.getX() + this.height + 8,
+  		                        ^
+    symbol: variable minecraft
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/ToggleSwitch.java:43: error: method does not override or implement a method from a supertype
+  	@Override
+  	^
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/ToggleSwitch.java:48: error: method does not override or implement a method from a supertype
+  	@Override
+  	^
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/ToggleSwitch.java:50: error: cannot find symbol
+  		return NarrationMessage.of(NarrationElementType.TOOLTIP, this.getMessage());
+  		                           ^
+    symbol:   variable NarrationElementType
+    location: class ToggleSwitch
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/ToggleSwitch.java:50: error: cannot find symbol
+  		return NarrationMessage.of(NarrationElementType.TOOLTIP, this.getMessage());
+  		       ^
+    symbol:   variable NarrationMessage
+    location: class ToggleSwitch
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/SliderWidget.java:52: error: render(GuiGraphics,int,int,float) in SliderWidget cannot override render(GuiGraphics,int,int,float) in AbstractWidget
+  	public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+  	            ^
+    overridden method is final
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/SliderWidget.java:67: error: cannot find symbol
+  		graphics.drawString(this.minecraft.font, this.getMessage(), this.getX(), textY,
+  		                        ^
+    symbol: variable minecraft
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/SliderWidget.java:71: error: method does not override or implement a method from a supertype
+  	@Override
+  	^
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/SliderWidget.java:73: error: cannot find symbol
+  		return NarrationMessage.of(NarrationElementType.TOOLTIP, this.getMessage());
+  		                           ^
+    symbol:   variable NarrationElementType
+    location: class SliderWidget
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/SliderWidget.java:73: error: cannot find symbol
+  		return NarrationMessage.of(NarrationElementType.TOOLTIP, this.getMessage());
+  		       ^
+    symbol:   variable NarrationMessage
+    location: class SliderWidget
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/hud/HudRenderer.java:261: error: incompatible types: possible lossy conversion from float to int
+  		int scale = Math.max(0.75F, Math.min(1.5F, h.scale));
+  		                    ^
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/hud/HudRenderer.java:283: error: incompatible types: possible lossy conversion from double to float
+  			ARGB.colorFromFloat(alpha * h.opacity * 0.85F, 0.66, 0.66, 0.66), true);
+  			                                               ^
+  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/hud/HudRenderer.java:301: error: incompatible types: possible lossy conversion from double to float
+  			ARGB.colorFromFloat(alpha * h.opacity * 0.8F, 0.55, 0.55, 0.55), true);
+  			                                              ^
+  Note: /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/TargetVisualsClient.java uses or overrides a deprecated API.
+  Note: Recompile with -Xlint:deprecation for details.
+  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+  47 errors
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
@@ -89,10 +148,219 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/hud/HudRenderer.java:135: error: ';' expected
-		}
-		 ^
-1 error
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/ToggleSwitch.java:7: error: cannot find symbol
+import net.minecraft.client.gui.narration.NarrationElementType;
+                                         ^
+  symbol:   class NarrationElementType
+  location: package net.minecraft.client.gui.narration
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/ToggleSwitch.java:8: error: cannot find symbol
+import net.minecraft.client.gui.narration.NarrationMessage;
+                                         ^
+  symbol:   class NarrationMessage
+  location: package net.minecraft.client.gui.narration
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/ToggleSwitch.java:49: error: cannot find symbol
+	protected NarrationMessage narrationText() {
+	          ^
+  symbol:   class NarrationMessage
+  location: class ToggleSwitch
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/SliderWidget.java:7: error: cannot find symbol
+import net.minecraft.client.gui.narration.NarrationElementType;
+                                         ^
+  symbol:   class NarrationElementType
+  location: package net.minecraft.client.gui.narration
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/SliderWidget.java:8: error: cannot find symbol
+import net.minecraft.client.gui.narration.NarrationMessage;
+                                         ^
+  symbol:   class NarrationMessage
+  location: package net.minecraft.client.gui.narration
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/SliderWidget.java:72: error: cannot find symbol
+	protected NarrationMessage narrationText() {
+	          ^
+  symbol:   class NarrationMessage
+  location: class SliderWidget
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/mixin/FogRendererMixin.java:19: error: cannot find symbol
+	@ModifyArg(method = "setupFog", at = @At("HEAD"), ordinal = 0)
+	                                                  ^
+  symbol:   method ordinal()
+  location: @interface ModifyArg
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:91: error: incompatible types: MutableComponent cannot be converted to String
+		this.search.setSuggestion(Component.translatable("targetvisuals.gui.search"));
+		                                                ^
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:162: error: incompatible types: Enum<CAP#1> cannot be converted to TargetStyle
+			Config.TargetStyle.values(), s -> c.targetStyle = s);
+			                                                  ^
+  where CAP#1 is a fresh type-variable:
+    CAP#1 extends Enum<CAP#1> from capture of ?
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:167: error: incompatible types: Enum<CAP#1> cannot be converted to WatermarkStyle
+			Config.WatermarkStyle.values(), s -> c.watermarkStyle = s);
+			                                                        ^
+  where CAP#1 is a fresh type-variable:
+    CAP#1 extends Enum<CAP#1> from capture of ?
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:208: error: incompatible types: Enum<CAP#1> cannot be converted to HitEffectStyle
+			Config.HitEffectStyle.values(), s -> c.hitEffectStyle = s);
+			                                                        ^
+  where CAP#1 is a fresh type-variable:
+    CAP#1 extends Enum<CAP#1> from capture of ?
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:224: error: incompatible types: Enum<CAP#1> cannot be converted to CrosshairStyle
+			Config.CrosshairStyle.values(), s -> c.crosshairStyle = s);
+			                                                        ^
+  where CAP#1 is a fresh type-variable:
+    CAP#1 extends Enum<CAP#1> from capture of ?
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:249: error: incompatible types: Enum<CAP#1> cannot be converted to JumpCircleStyle
+			Config.JumpCircleStyle.values(), s -> c.jumpCircleStyle = s);
+			                                                          ^
+  where CAP#1 is a fresh type-variable:
+    CAP#1 extends Enum<CAP#1> from capture of ?
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:263: error: incompatible types: Enum<CAP#1> cannot be converted to TrailStyle
+			Config.TrailStyle.values(), s -> c.trailStyle = s);
+			                                                ^
+  where CAP#1 is a fresh type-variable:
+    CAP#1 extends Enum<CAP#1> from capture of ?
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:481: error: width has protected access in AbstractWidget
+			GuiStyle.roundedPanel(graphics, btn.getX(), btn.getY(), btn.width, btn.height,
+			                                                           ^
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:481: error: height has protected access in AbstractWidget
+			GuiStyle.roundedPanel(graphics, btn.getX(), btn.getY(), btn.width, btn.height,
+			                                                                      ^
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:485: error: width has protected access in AbstractWidget
+			graphics.drawCenteredString(this.font, btn.getMessage(), btn.getX() + btn.width / 2,
+			                                                                         ^
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:486: error: height has protected access in AbstractWidget
+				btn.getY() + (btn.height - 8) / 2, selected ? GuiStyle.TEXT : GuiStyle.TEXT_DIM, true);
+				                 ^
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:485: error: no suitable method found for drawCenteredString(Font,Component,int,int,int,boolean)
+			graphics.drawCenteredString(this.font, btn.getMessage(), btn.getX() + btn.width / 2,
+			        ^
+    method GuiGraphics.drawCenteredString(Font,String,int,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method GuiGraphics.drawCenteredString(Font,Component,int,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method GuiGraphics.drawCenteredString(Font,FormattedCharSequence,int,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:599: error: method does not override or implement a method from a supertype
+	@Override
+	^
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:601: error: method mouseClicked in class AbstractWidget cannot be applied to given types;
+		if (this.search.mouseClicked(mouseX, mouseY, button)) {
+		               ^
+  required: MouseButtonEvent,boolean
+  found:    double,double,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:651: error: method mouseClicked in interface ContainerEventHandler cannot be applied to given types;
+		return super.mouseClicked(mouseX, mouseY, button);
+		            ^
+  required: MouseButtonEvent,boolean
+  found:    double,double,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:666: error: method does not override or implement a method from a supertype
+	@Override
+	^
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:675: error: method mouseDragged in interface ContainerEventHandler cannot be applied to given types;
+		return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+		            ^
+  required: MouseButtonEvent,double,double
+  found:    double,double,int,double,double
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:678: error: method does not override or implement a method from a supertype
+	@Override
+	^
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:681: error: method mouseReleased in interface ContainerEventHandler cannot be applied to given types;
+		return super.mouseReleased(mouseX, mouseY, button);
+		            ^
+  required: MouseButtonEvent
+  found:    double,double,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:684: error: method does not override or implement a method from a supertype
+	@Override
+	^
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:687: error: method charTyped in class EditBox cannot be applied to given types;
+			return this.search.charTyped(typedChar, modifiers);
+			                  ^
+  required: CharacterEvent
+  found:    char,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:689: error: method charTyped in interface ContainerEventHandler cannot be applied to given types;
+		return super.charTyped(typedChar, modifiers);
+		            ^
+  required: CharacterEvent
+  found:    char,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:692: error: method does not override or implement a method from a supertype
+	@Override
+	^
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:695: error: method keyPressed in class EditBox cannot be applied to given types;
+			return this.search.keyPressed(keyCode, scanCode, modifiers);
+			                  ^
+  required: KeyEvent
+  found:    int,int,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/TargetVisualsScreen.java:701: error: method keyPressed in class Screen cannot be applied to given types;
+		return super.keyPressed(keyCode, scanCode, modifiers);
+		            ^
+  required: KeyEvent
+  found:    int,int,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/ToggleSwitch.java:15: error: ToggleSwitch is not abstract and does not override abstract method renderContents(GuiGraphics,int,int,float) in AbstractButton
+public class ToggleSwitch extends AbstractButton {
+       ^
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/ToggleSwitch.java:35: error: render(GuiGraphics,int,int,float) in ToggleSwitch cannot override render(GuiGraphics,int,int,float) in AbstractWidget
+	public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+	            ^
+  overridden method is final
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/ToggleSwitch.java:39: error: cannot find symbol
+		graphics.drawString(this.minecraft.font, this.getMessage(), this.getX() + this.height + 8,
+		                        ^
+  symbol: variable minecraft
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/ToggleSwitch.java:43: error: method does not override or implement a method from a supertype
+	@Override
+	^
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/ToggleSwitch.java:48: error: method does not override or implement a method from a supertype
+	@Override
+	^
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/ToggleSwitch.java:50: error: cannot find symbol
+		return NarrationMessage.of(NarrationElementType.TOOLTIP, this.getMessage());
+		                           ^
+  symbol:   variable NarrationElementType
+  location: class ToggleSwitch
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/ToggleSwitch.java:50: error: cannot find symbol
+		return NarrationMessage.of(NarrationElementType.TOOLTIP, this.getMessage());
+		       ^
+  symbol:   variable NarrationMessage
+  location: class ToggleSwitch
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/SliderWidget.java:52: error: render(GuiGraphics,int,int,float) in SliderWidget cannot override render(GuiGraphics,int,int,float) in AbstractWidget
+	public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+	            ^
+  overridden method is final
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/SliderWidget.java:67: error: cannot find symbol
+		graphics.drawString(this.minecraft.font, this.getMessage(), this.getX(), textY,
+		                        ^
+  symbol: variable minecraft
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/SliderWidget.java:71: error: method does not override or implement a method from a supertype
+	@Override
+	^
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/SliderWidget.java:73: error: cannot find symbol
+		return NarrationMessage.of(NarrationElementType.TOOLTIP, this.getMessage());
+		                           ^
+  symbol:   variable NarrationElementType
+  location: class SliderWidget
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/gui/widgets/SliderWidget.java:73: error: cannot find symbol
+		return NarrationMessage.of(NarrationElementType.TOOLTIP, this.getMessage());
+		       ^
+  symbol:   variable NarrationMessage
+  location: class SliderWidget
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/hud/HudRenderer.java:261: error: incompatible types: possible lossy conversion from float to int
+		int scale = Math.max(0.75F, Math.min(1.5F, h.scale));
+		                    ^
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/hud/HudRenderer.java:283: error: incompatible types: possible lossy conversion from double to float
+			ARGB.colorFromFloat(alpha * h.opacity * 0.85F, 0.66, 0.66, 0.66), true);
+			                                               ^
+/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/hud/HudRenderer.java:301: error: incompatible types: possible lossy conversion from double to float
+			ARGB.colorFromFloat(alpha * h.opacity * 0.8F, 0.55, 0.55, 0.55), true);
+			                                              ^
+Note: /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/TargetVisualsClient.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+47 errors
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:88)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:49)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
@@ -227,6 +495,6 @@ Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Com
 	... 25 more
 
 
-BUILD FAILED in 1m
+BUILD FAILED in 48s
 7 actionable tasks: 7 executed
 Configuration cache entry stored.

@@ -1,105 +1,14 @@
-Fetching distribution.
-Downloading https://services.gradle.org/distributions/gradle-9.9.4-bin.zip
-............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%............90%.............100%
-
-Welcome to Gradle 9.9.4!
-
-Here are the highlights of this release:
- - Performance improvements for Kotlin DSL compilation
- - Test filtering for non-method JUnit Platform tests
- - Wrapper settings preserved on upgrade
- - Predefined groups in the Problems API
-
-For more details see https://docs.gradle.org/9.9.4/release-notes.html
-
-Starting a Gradle Daemon (subsequent builds will be faster)
-Calculating task graph as no cached configuration is available for tasks: build
-
-> Configure project :
-Fabric Loom: 1.20.2
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Using of the official minecraft mappings is at your own risk!
-Please make sure to read and understand the following license:
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Cannot remap modifiers because it does not exist in any of the targets [] or their parents.
-
-> Task :processIncludeJars
-> Task :processClientResources
-> Task :processTestResources NO-SOURCE
-> Task :validateAccessWidener NO-SOURCE
-> Task :processResources
-> Task :sourcesJar
-> Task :remapSourcesJar
-> Task :compileJava
-> Task :classes
-
-> Task :compileClientJava FAILED
-/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/render/ProjectionUtil.java:34: error: incompatible types: Integer cannot be converted to Double
-		float fov = ((Double) mc.options.fov().get()).floatValue();
-		                                          ^
-/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/render/ProjectionUtil.java:43: error: incompatible types: possible lossy conversion from double to float
-			.translate(-camera.position().x(), -camera.position().y(), -camera.position().z())
-			           ^
-/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/render/ProjectionUtil.java:51: error: cannot find symbol
-		if (p.z < -1.0F || p.z > 1.0F || p.w == 0.0F) {
-		                                  ^
-  symbol:   variable w
-  location: variable p of type Vector3f
-/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/hud/HudRenderer.java:63: error: method argb in class RenderHudUtil cannot be applied to given types;
-		g.fill(0, 0, w, h, RenderHudUtil.argb(alpha * 0.7F, 1.0F, 0.12F, 0.12F));
-		                                ^
-  required: float,int
-  found:    float,float,float,float
-  reason: actual and formal argument lists differ in length
-/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/hud/HudRenderer.java:303: error: incompatible types: Holder<MobEffect> cannot be converted to MobEffect
-			MobEffect mob = effect.getEffect();
-			                                ^
-Note: /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/TargetVisualsClient.java uses or overrides a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-5 errors
-
-[Incubating] Problems report is available at: file:///home/runner/work/TargetVisuals/TargetVisuals/build/reports/problems/problems-report.html
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':compileClientJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
-> Compilation failed; see the compiler output below.
-  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/render/ProjectionUtil.java:34: error: incompatible types: Integer cannot be converted to Double
-  		float fov = ((Double) mc.options.fov().get()).floatValue();
-  		                                          ^
-  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/render/ProjectionUtil.java:43: error: incompatible types: possible lossy conversion from double to float
-  			.translate(-camera.position().x(), -camera.position().y(), -camera.position().z())
-  			           ^
-  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/render/ProjectionUtil.java:51: error: cannot find symbol
-  		if (p.z < -1.0F || p.z > 1.0F || p.w == 0.0F) {
-  		                                  ^
-    symbol:   variable w
-    location: variable p of type Vector3f
-  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/hud/HudRenderer.java:63: error: method argb in class RenderHudUtil cannot be applied to given types;
-  		g.fill(0, 0, w, h, RenderHudUtil.argb(alpha * 0.7F, 1.0F, 0.12F, 0.12F));
-  		                                ^
-    required: float,int
-    found:    float,float,float,float
-    reason: actual and formal argument lists differ in length
-  /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/hud/HudRenderer.java:303: error: incompatible types: Holder<MobEffect> cannot be converted to MobEffect
-  			MobEffect mob = effect.getEffect();
-  			                                ^
-  Note: /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/TargetVisualsClient.java uses or overrides a deprecated API.
-  Note: Recompile with -Xlint:deprecation for details.
-  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-  5 errors
+  		                         ^
+    symbol:   variable WatermarkStyle
+    location: class Config
+  66 errors
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
 
 * Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileClientJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:365)
@@ -129,30 +38,329 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/render/ProjectionUtil.java:34: error: incompatible types: Integer cannot be converted to Double
-		float fov = ((Double) mc.options.fov().get()).floatValue();
-		                                          ^
-/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/render/ProjectionUtil.java:43: error: incompatible types: possible lossy conversion from double to float
-			.translate(-camera.position().x(), -camera.position().y(), -camera.position().z())
-			           ^
-/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/render/ProjectionUtil.java:51: error: cannot find symbol
-		if (p.z < -1.0F || p.z > 1.0F || p.w == 0.0F) {
-		                                  ^
-  symbol:   variable w
-  location: variable p of type Vector3f
-/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/hud/HudRenderer.java:63: error: method argb in class RenderHudUtil cannot be applied to given types;
-		g.fill(0, 0, w, h, RenderHudUtil.argb(alpha * 0.7F, 1.0F, 0.12F, 0.12F));
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:212: error: cannot find symbol
+	private static void copyHud(Config.HudCfg from, Config.HudCfg to) {
+	                                  ^
+  symbol:   class HudCfg
+  location: class Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:212: error: cannot find symbol
+	private static void copyHud(Config.HudCfg from, Config.HudCfg to) {
+	                                                      ^
+  symbol:   class HudCfg
+  location: class Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:74: error: cannot find symbol
+			cfg.activeProfile = PROFILE_DEFAULT;
+			   ^
+  symbol:   variable activeProfile
+  location: variable cfg of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:92: error: cannot find symbol
+		cfg.activeProfile = profile;
+		   ^
+  symbol:   variable activeProfile
+  location: variable cfg of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:108: error: Config() has private access in Config
+				return new Config();
+				       ^
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:127: error: cannot find symbol
+		target.totemGlow = source.totemGlow;
+		      ^
+  symbol:   variable totemGlow
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:127: error: cannot find symbol
+		target.totemGlow = source.totemGlow;
+		                         ^
+  symbol:   variable totemGlow
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:134: error: cannot find symbol
+		target.crosshairColor = source.crosshairColor;
+		      ^
+  symbol:   variable crosshairColor
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:134: error: cannot find symbol
+		target.crosshairColor = source.crosshairColor;
+		                              ^
+  symbol:   variable crosshairColor
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:135: error: cannot find symbol
+		target.crosshairOpacity = source.crosshairOpacity;
+		      ^
+  symbol:   variable crosshairOpacity
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:135: error: cannot find symbol
+		target.crosshairOpacity = source.crosshairOpacity;
 		                                ^
-  required: float,int
-  found:    float,float,float,float
-  reason: actual and formal argument lists differ in length
-/home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/hud/HudRenderer.java:303: error: incompatible types: Holder<MobEffect> cannot be converted to MobEffect
-			MobEffect mob = effect.getEffect();
-			                                ^
-Note: /home/runner/work/TargetVisuals/TargetVisuals/src/client/java/com/targetvisuals/client/TargetVisualsClient.java uses or overrides a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-5 errors
+  symbol:   variable crosshairOpacity
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:138: error: cannot find symbol
+		target.playerTrail = source.playerTrail;
+		      ^
+  symbol:   variable playerTrail
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:138: error: cannot find symbol
+		target.playerTrail = source.playerTrail;
+		                           ^
+  symbol:   variable playerTrail
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:139: error: cannot find symbol
+		target.playerTrailColor = source.playerTrailColor;
+		      ^
+  symbol:   variable playerTrailColor
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:139: error: cannot find symbol
+		target.playerTrailColor = source.playerTrailColor;
+		                                ^
+  symbol:   variable playerTrailColor
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:162: error: cannot find symbol
+		target.particleDensity = source.particleDensity;
+		      ^
+  symbol:   variable particleDensity
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:162: error: cannot find symbol
+		target.particleDensity = source.particleDensity;
+		                               ^
+  symbol:   variable particleDensity
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:163: error: cannot find symbol
+		target.fogDistance = source.fogDistance;
+		      ^
+  symbol:   variable fogDistance
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:163: error: cannot find symbol
+		target.fogDistance = source.fogDistance;
+		                           ^
+  symbol:   variable fogDistance
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:175: error: cannot find symbol
+		copyHud(source.fps, target.fps);
+		              ^
+  symbol:   variable fps
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:175: error: cannot find symbol
+		copyHud(source.fps, target.fps);
+		                          ^
+  symbol:   variable fps
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:176: error: cannot find symbol
+		copyHud(source.cps, target.cps);
+		              ^
+  symbol:   variable cps
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:176: error: cannot find symbol
+		copyHud(source.cps, target.cps);
+		                          ^
+  symbol:   variable cps
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:177: error: cannot find symbol
+		copyHud(source.ping, target.ping);
+		              ^
+  symbol:   variable ping
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:177: error: cannot find symbol
+		copyHud(source.ping, target.ping);
+		                           ^
+  symbol:   variable ping
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:178: error: cannot find symbol
+		copyHud(source.coords, target.coords);
+		              ^
+  symbol:   variable coords
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:178: error: cannot find symbol
+		copyHud(source.coords, target.coords);
+		                             ^
+  symbol:   variable coords
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:179: error: cannot find symbol
+		copyHud(source.direction, target.direction);
+		              ^
+  symbol:   variable direction
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:179: error: cannot find symbol
+		copyHud(source.direction, target.direction);
+		                                ^
+  symbol:   variable direction
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:180: error: cannot find symbol
+		copyHud(source.keystrokes, target.keystrokes);
+		              ^
+  symbol:   variable keystrokes
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:180: error: cannot find symbol
+		copyHud(source.keystrokes, target.keystrokes);
+		                                 ^
+  symbol:   variable keystrokes
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:181: error: cannot find symbol
+		copyHud(source.clock, target.clock);
+		              ^
+  symbol:   variable clock
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:181: error: cannot find symbol
+		copyHud(source.clock, target.clock);
+		                            ^
+  symbol:   variable clock
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:182: error: cannot find symbol
+		copyHud(source.ram, target.ram);
+		              ^
+  symbol:   variable ram
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:182: error: cannot find symbol
+		copyHud(source.ram, target.ram);
+		                          ^
+  symbol:   variable ram
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:183: error: cannot find symbol
+		copyHud(source.armor, target.armor);
+		              ^
+  symbol:   variable armor
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:183: error: cannot find symbol
+		copyHud(source.armor, target.armor);
+		                            ^
+  symbol:   variable armor
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:184: error: cannot find symbol
+		copyHud(source.target, target.target);
+		              ^
+  symbol:   variable target
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:184: error: cannot find symbol
+		copyHud(source.target, target.target);
+		                             ^
+  symbol:   variable target
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:185: error: cannot find symbol
+		target.targetStyle = source.targetStyle;
+		      ^
+  symbol:   variable targetStyle
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:185: error: cannot find symbol
+		target.targetStyle = source.targetStyle;
+		                           ^
+  symbol:   variable targetStyle
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:188: error: cannot find symbol
+		target.watermarkStyle = source.watermarkStyle;
+		      ^
+  symbol:   variable watermarkStyle
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:188: error: cannot find symbol
+		target.watermarkStyle = source.watermarkStyle;
+		                              ^
+  symbol:   variable watermarkStyle
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:189: error: cannot find symbol
+		target.watermarkScale = source.watermarkScale;
+		      ^
+  symbol:   variable watermarkScale
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:189: error: cannot find symbol
+		target.watermarkScale = source.watermarkScale;
+		                              ^
+  symbol:   variable watermarkScale
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:191: error: cannot find symbol
+		target.watermarkColor = source.watermarkColor;
+		      ^
+  symbol:   variable watermarkColor
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:191: error: cannot find symbol
+		target.watermarkColor = source.watermarkColor;
+		                              ^
+  symbol:   variable watermarkColor
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:192: error: cannot find symbol
+		target.watermarkX = source.watermarkX;
+		      ^
+  symbol:   variable watermarkX
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:192: error: cannot find symbol
+		target.watermarkX = source.watermarkX;
+		                          ^
+  symbol:   variable watermarkX
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:193: error: cannot find symbol
+		target.watermarkY = source.watermarkY;
+		      ^
+  symbol:   variable watermarkY
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:193: error: cannot find symbol
+		target.watermarkY = source.watermarkY;
+		                          ^
+  symbol:   variable watermarkY
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:196: error: cannot find symbol
+		target.watermarkVersion = source.watermarkVersion;
+		      ^
+  symbol:   variable watermarkVersion
+  location: variable target of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:196: error: cannot find symbol
+		target.watermarkVersion = source.watermarkVersion;
+		                                ^
+  symbol:   variable watermarkVersion
+  location: variable source of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:256: error: cannot find symbol
+		Config.get().activeProfile = PROFILE_DEFAULT;
+		            ^
+  symbol:   variable activeProfile
+  location: class Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:264: error: Config() has private access in Config
+		Config c = new Config();
+		           ^
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:265: error: cannot find symbol
+		c.particleDensity = 0.3F;
+		 ^
+  symbol:   variable particleDensity
+  location: variable c of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:280: error: cannot find symbol
+		c.fps.enabled = true;
+		 ^
+  symbol:   variable fps
+  location: variable c of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:281: error: cannot find symbol
+		c.cps.enabled = false;
+		 ^
+  symbol:   variable cps
+  location: variable c of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:282: error: cannot find symbol
+		c.keystrokes.enabled = false;
+		 ^
+  symbol:   variable keystrokes
+  location: variable c of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:283: error: cannot find symbol
+		c.ram.enabled = false;
+		 ^
+  symbol:   variable ram
+  location: variable c of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:288: error: Config() has private access in Config
+		Config c = new Config();
+		           ^
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:289: error: cannot find symbol
+		c.particleDensity = 0.65F;
+		 ^
+  symbol:   variable particleDensity
+  location: variable c of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:308: error: Config() has private access in Config
+		Config c = new Config();
+		           ^
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:309: error: cannot find symbol
+		c.particleDensity = 1.0F;
+		 ^
+  symbol:   variable particleDensity
+  location: variable c of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:327: error: cannot find symbol
+		c.watermarkStyle = Config.WatermarkStyle.PREMIUM;
+		 ^
+  symbol:   variable watermarkStyle
+  location: variable c of type Config
+/home/runner/work/TargetVisuals/TargetVisuals/src/main/java/com/targetvisuals/config/ConfigManager.java:327: error: cannot find symbol
+		c.watermarkStyle = Config.WatermarkStyle.PREMIUM;
+		                         ^
+  symbol:   variable WatermarkStyle
+  location: class Config
+66 errors
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:88)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:49)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
@@ -287,6 +495,6 @@ Note: Some messages have been simplified; recompile with -Xdiags:verbose to get 
 	... 25 more
 
 
-BUILD FAILED in 51s
-7 actionable tasks: 7 executed
+BUILD FAILED in 38s
+6 actionable tasks: 6 executed
 Configuration cache entry stored.

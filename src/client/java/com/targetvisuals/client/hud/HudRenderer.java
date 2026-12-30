@@ -132,7 +132,7 @@ public final class HudRenderer {
 			case "clock" -> clockText;
 			case "ram" -> "RAM " + ramText;
 			default -> null;
-		}
+		};
 	}
 
 	private static String directionText(Minecraft mc) {

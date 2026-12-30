@@ -4,12 +4,15 @@ import com.targetvisuals.client.combat.CombatTracker;
 import com.targetvisuals.client.effect.Effects;
 import com.targetvisuals.client.effect.Fullbright;
 import com.targetvisuals.client.effect.HitEffects;
-import com.targetvisuals.client.screen.ConfigScreen;
+import com.targetvisuals.client.hud.HudDrag;
+import com.targetvisuals.client.hud.HudRenderer;
+import com.targetvisuals.client.hud.Watermark;
 import com.targetvisuals.client.world.BlockOverlay;
 import com.targetvisuals.client.world.JumpEffects;
 import com.targetvisuals.client.world.MovementParticles;
 import com.targetvisuals.client.world.SelfHalo;
 import com.targetvisuals.client.world.Trails;
+import com.targetvisuals.client.world.TotemGlow;
 import com.targetvisuals.config.Config;
 
 import net.minecraft.client.Minecraft;
@@ -38,9 +41,9 @@ public final class ClientLogic {
 			return;
 		}
 
-		// Клавиши
+		// Клавиши.
 		while (TargetVisualsClient.openConfigKey.consumeClick()) {
-			mc.setScreen(new ConfigScreen(mc.screen));
+			TargetVisualsClient.openGui(mc);
 		}
 		while (TargetVisualsClient.fullbrightKey.consumeClick()) {
 			Fullbright.toggle();
@@ -52,6 +55,11 @@ public final class ClientLogic {
 		Trails.tick();
 		HitEffects.tick();
 		Fullbright.tick();
+
+		// HUD-обновления (кэш значений — без пересчёта каждый кадр).
+		HudRenderer.tick();
+		HudDrag.tick();
+		Watermark.tick();
 	}
 
 	public static void renderWorld(WorldRenderContext context) {
@@ -63,10 +71,11 @@ public final class ClientLogic {
 		Trails.render(context);
 		HitEffects.render(context);
 		SelfHalo.render(context);
+		TotemGlow.render(context);
 		BlockOverlay.render(context);
 	}
 
-	/** Частицы при разрушении блока (косметика, клиентский событий). */
+	/** Частицы при разрушении блока (косметика, клиентский событие). */
 	public static void onBlockBreak(Level world, LocalPlayer player, BlockPos pos,
 			net.minecraft.world.level.block.state.BlockState state) {
 		Config cfg = Config.get();
@@ -83,6 +92,7 @@ public final class ClientLogic {
 		HitEffects.clear();
 		MovementParticles.reset();
 		Fullbright.reset();
+		Watermark.reset();
 	}
 
 	private ClientLogic() {

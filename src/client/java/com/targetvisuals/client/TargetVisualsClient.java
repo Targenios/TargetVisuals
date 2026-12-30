@@ -3,7 +3,7 @@ package com.targetvisuals.client;
 import com.targetvisuals.client.combat.CombatTracker;
 import com.targetvisuals.client.hud.CrosshairRenderer;
 import com.targetvisuals.client.hud.HudRenderer;
-import com.targetvisuals.client.screen.ConfigScreen;
+import com.targetvisuals.client.gui.TargetVisualsScreen;
 import com.targetvisuals.config.Config;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -21,7 +21,12 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.resources.Identifier;
 
 /**
- * Клиентская инициализация: события тика, рендер мира, HUD, клавиши.
+ * Клиентская инициализация TargetVisuals 2.0: события тика, рендер мира,
+ * HUD, вотермарк, клавиши и GUI.
+ *
+ * <p>Класс оставлен с публичным конструктором по умолчанию — Fabric Loader
+ * создаёт экземпляр через EntryPoint, private-конструктор вызывал
+ * IllegalAccessException (фиксировано в 2.0).</p>
  */
 public final class TargetVisualsClient implements ClientModInitializer {
 
@@ -44,7 +49,7 @@ public final class TargetVisualsClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents.AFTER.register(
 			ClientLogic::onBlockBreak);
 
-		// Мировые эффекты: кольца, следы, подсветка блока.
+		// Мировые эффекты: кольца, следы, подсветка блока, фигуры попаданий.
 		// Рисуем в поддерживаемом Fabric-событии через ванильный MultiBufferSource —
 		// это гарантирует совместимость с VulkanMod (никакого прямого GL).
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.BEFORE_TRANSLUCENT.register(
@@ -54,7 +59,7 @@ public final class TargetVisualsClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register(
 			(context, outlineState) -> !Config.get().blockOverlay);
 
-		// Весь мой HUD рисуется после ванильного (один слой, после всех элементов).
+		// Весь HUD (включая вотермарк) рисуется после ванильного.
 		HudRenderCallback.EVENT.register((GuiGraphics graphics, DeltaTracker tickCounter) ->
 			HudRenderer.render(graphics, tickCounter));
 
@@ -91,6 +96,8 @@ public final class TargetVisualsClient implements ClientModInitializer {
 			category));
 	}
 
-	private TargetVisualsClient() {
+	/** Открыть GUI настроек TargetVisuals 2.0. */
+	public static void openGui(Minecraft mc) {
+		mc.setScreen(new TargetVisualsScreen(mc.screen));
 	}
 }

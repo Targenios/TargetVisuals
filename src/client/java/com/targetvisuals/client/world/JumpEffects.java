@@ -111,6 +111,9 @@ public final class JumpEffects {
 		if (cfg.jumpCircleStyle == Config.JumpCircleStyle.PARTICLE) {
 			int rgb = cfg.jumpCircleColor;
 			for (int i = 0; i < 14; i++) {
+				if (!com.targetvisuals.client.effect.ParticleUtil.allow()) {
+					continue;
+				}
 				double angle = (i / 14.0) * Math.PI * 2.0 + RANDOM.nextDouble() * 0.2;
 				double r = 0.6 + RANDOM.nextDouble() * 0.4;
 				player.level().addParticle(new DustParticleOptions(rgb & 0xFFFFFF, 1.2F),
@@ -132,6 +135,9 @@ public final class JumpEffects {
 		// Пыль при приземлении.
 		int rgb = cfg.landingRingColor;
 		for (int i = 0; i < 8; i++) {
+			if (!com.targetvisuals.client.effect.ParticleUtil.allow()) {
+				continue;
+			}
 			double angle = RANDOM.nextDouble() * Math.PI * 2.0;
 			double force = 0.06 + RANDOM.nextDouble() * 0.08;
 			player.level().addParticle(

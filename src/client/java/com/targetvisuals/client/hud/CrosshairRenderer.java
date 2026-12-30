@@ -40,10 +40,10 @@ public final class CrosshairRenderer {
 
 		// При подтверждённом попадании прицел подсвечивается цветом хитмаркера.
 		boolean hit = cfg.hitMarker && CombatTracker.hitmarkerTicks > 0;
-		int rgb = hit ? cfg.hitMarkerColor & 0xFFFFFF : 0xFFFFFF;
-		float alpha = 1.0F;
+		int rgb = hit ? cfg.hitMarkerColor & 0xFFFFFF : cfg.crosshairColor & 0xFFFFFF;
+		float alpha = cfg.crosshairOpacity;
 		if (hit) {
-			alpha = Mth.clamp((CombatTracker.hitmarkerTicks - pt) / 6.0F, 0.4F, 1.0F);
+			alpha = Mth.clamp((CombatTracker.hitmarkerTicks - pt) / 6.0F, 0.4F, 1.0F) * cfg.crosshairOpacity;
 		}
 		int color = RenderHudUtil.argb(alpha, rgb);
 
@@ -66,6 +66,20 @@ public final class CrosshairRenderer {
 			case CIRCLE -> {
 				float radius = gap + size * 0.8F;
 				int segments = 28;
+				for (int i = 0; i < segments; i++) {
+					float angle = (i / (float) segments) * ((float) Math.PI * 2.0F);
+					g.pose().pushMatrix();
+					g.pose().translate(cx, cy);
+					g.pose().rotate(angle);
+					g.fill(Mth.floor(radius), -1, Mth.ceil(radius) + 1, 1, color);
+					g.pose().popMatrix();
+				}
+			}
+			case COMPACT -> {
+				int dot = Math.max(1, Mth.floor(size * 0.4F));
+				g.fill(cx - dot, cy - dot, cx + dot + 1, cy + dot + 1, color);
+				float radius = gap + size;
+				int segments = 20;
 				for (int i = 0; i < segments; i++) {
 					float angle = (i / (float) segments) * ((float) Math.PI * 2.0F);
 					g.pose().pushMatrix();

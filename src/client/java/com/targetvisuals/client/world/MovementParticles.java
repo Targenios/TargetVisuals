@@ -34,7 +34,7 @@ public final class MovementParticles {
 
 		// Частицы за спиной при спринте.
 		if (cfg.sprintParticles && player.isSprinting() && player.onGround() && horizontalSpeed > 0.15) {
-			if (tickCounter % 2 == 0) {
+			if (tickCounter % 2 == 0 && com.targetvisuals.client.effect.ParticleUtil.allow()) {
 				player.level().addParticle(
 					new DustParticleOptions(cfg.sprintParticleColor & 0xFFFFFF, 1.1F),
 					player.getX() - velocity.x * 0.6 + (RANDOM.nextDouble() - 0.5) * 0.3,
@@ -71,6 +71,9 @@ public final class MovementParticles {
 			rgb = 0x9A9A9A;
 		}
 		for (int i = 0; i < 3; i++) {
+			if (!com.targetvisuals.client.effect.ParticleUtil.allow()) {
+				continue;
+			}
 			player.level().addParticle(
 				new DustParticleOptions(rgb & 0xFFFFFF, 0.9F),
 				player.getX() + (RANDOM.nextDouble() - 0.5) * 0.4,

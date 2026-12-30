@@ -5,7 +5,10 @@
 	"client": [
 		"GameRendererMixin",
 		"GuiMixin",
-		"ScreenEffectRendererMixin"
+		"ScreenEffectRendererMixin",
+		"KeyboardHandlerMixin",
+		"MouseHandlerMixin",
+		"FogRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

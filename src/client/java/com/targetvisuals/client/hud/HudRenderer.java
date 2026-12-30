@@ -4,8 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.targetvisuals.client.combat.CombatTracker;
-import com.targetvisuals.client.effect.HitEffects;
-import com.targetvisuals.client.render.ProjectionUtil;
 import com.targetvisuals.config.Config;
 
 import net.minecraft.client.DeltaTracker;
@@ -16,18 +14,80 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
 
 /**
- * Весь собственный HUD в одном слое (рисуется после ванильного):
- * вотермарк, урон-вспышка, виньетка низкого здоровья, скоростные линии,
- * хитмаркер, повреждённые числа, инфо-панель, броня, панель состояния,
- * эффекты и Target HUD.
+ * Полный HUD TargetVisuals 2.0: FPS, CPS, пинг, координаты, направление,
+ * keystrokes, часы, RAM, броня и Target HUD. Каждый элемент:
+ * вкл/выкл, масштаб, прозрачность, цвет, позиция, перетаскивание мышью.
  */
 public final class HudRenderer {
+
+	static final class DragTarget {
+		final String id;
+		final Config.HudCfg cfg;
+		int x, y, w, h;
+
+		DragTarget(String id, Config.HudCfg cfg) {
+			this.id = id;
+			this.cfg = cfg;
+		}
+	}
+
+	// Кэшированные значения (обновляются в tick, не каждый кадр).
+	private static int cachedFps = -1;
+	private static String fpsText;
+	private static int cachedPing = -1;
+	private static String pingText;
+	private static String coordsText;
+	private static String clockText;
+	private static String ramText;
+	private static int ramTimer;
+
+	public static void tick() {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) {
+			return;
+		}
+		if (mc.getFps() != cachedFps) {
+			cachedFps = mc.getFps();
+			fpsText = "FPS " + cachedFps;
+		}
+		int ping = -1;
+		if (mc.getConnection() != null) {
+			var info = mc.getConnection().getPlayerInfo(mc.player.getUUID());
+			if (info != null) {
+				ping = info.getLatency();
+			}
+		}
+		if (ping != cachedPing) {
+			cachedPing = ping;
+			pingText = "Ping " + (ping >= 0 ? ping + " ms" : "--");
+		}
+		String x = String.format("%.0f", mc.player.getX());
+		String y = String.format("%.0f", mc.player.getY());
+		String z = String.format("%.0f", mc.player.getZ());
+		String coords = x + " / " + y + " / " + z;
+		if (!coords.equals(coordsText)) {
+			coordsText = coords;
+		}
+		if (mc.level != null) {
+			int dayTime = (int) (mc.level.getDayTime() % 24000L);
+			int hour = (dayTime / 1000 + 6) % 24;
+			int minute = (int) ((dayTime % 1000) / 1000.0 * 60.0);
+			String time = String.format("%02d:%02d", hour, minute);
+			if (!time.equals(clockText)) {
+				clockText = time;
+			}
+		}
+		if (--ramTimer <= 0) {
+			ramTimer = 40;
+			Runtime rt = Runtime.getRuntime();
+			long usedMb = (rt.totalMemory() - rt.freeMemory()) / (1024 * 1024);
+			long maxMb = rt.maxMemory() / (1024 * 1024);
+			ramText = (usedMb / 1024.0) + "G / " + (maxMb / 1024.0) + "G";
+		}
+	}
 
 	public static void render(GuiGraphics g, DeltaTracker tickCounter) {
 		Minecraft mc = Minecraft.getInstance();
@@ -36,371 +96,365 @@ public final class HudRenderer {
 			return;
 		}
 		Config cfg = Config.get();
-		int w = g.guiWidth();
-		int h = g.guiHeight();
-		float pt = tickCounter.getGameTimeDeltaPartialTick(false);
 
-		renderDamageFlash(g, player, cfg, w, h, pt);
-		renderLowHealthVignette(g, player, cfg, w, h, pt);
-		renderSpeedLines(g, player, cfg, w, h, pt);
-		renderHitmarker(g, cfg, w, h, pt);
-		renderDamageNumbers(g, mc, cfg, pt);
-		renderInfoHud(g, mc, cfg);
-		renderStatusBar(g, mc, player, cfg);
-		renderPotionStatus(g, mc, player, cfg);
-		renderArmorHud(g, mc, player, cfg, w);
-		renderTargetHud(g, mc, cfg, w, h, pt);
+		renderLeftColumn(g, mc, cfg);
+		renderArmor(g, mc, player, cfg);
+		renderTarget(g, mc, cfg, tickCounter.getGameTimeDeltaPartialTick(false));
 		Watermark.render(g, tickCounter);
 	}
 
-	// ---------- Урон ----------
+	// ---------- Левая колонка ----------
 
-	private static void renderDamageFlash(GuiGraphics g, LocalPlayer player, Config cfg, int w, int h, float pt) {
-		if (!cfg.damageFlash || player.hurtTime <= 0 || player.hurtDuration <= 0) {
-			return;
-		}
-		float progress = Mth.clamp((player.hurtTime - pt) / player.hurtDuration, 0.0F, 1.0F);
-		float alpha = progress * cfg.damageFlashOpacity;
-		g.fill(0, 0, w, h, ARGB.colorFromFloat(alpha * 0.7F, 1.0F, 0.12F, 0.12F));
-	}
-
-	private static void renderLowHealthVignette(GuiGraphics g, LocalPlayer player, Config cfg, int w, int h, float pt) {
-		if (!cfg.lowHealthVignette || cfg.lowHealthThreshold <= 0) {
-			return;
-		}
-		float health = player.getHealth() + player.getAbsorptionAmount();
-		float threshold = cfg.lowHealthThreshold * 2.0F;
-		if (health >= threshold) {
-			return;
-		}
-		float missing = 1.0F - Mth.clamp(health / threshold, 0.0F, 1.0F);
-		float pulse = 0.8F + 0.2F * Mth.sin(((player.tickCount + pt) * 0.35));
-		float baseAlpha = 0.25F + 0.45F * missing;
-		baseAlpha *= pulse;
-
-		int rgb = cfg.lowHealthColor & 0xFFFFFF;
-		int frames = 6;
-		int band = Math.max(20, (int) (Math.min(w, h) * 0.12));
-		int seg = Math.max(3, band / frames);
-		for (int i = 0; i < frames; i++) {
-			int inset = i * seg;
-			float alpha = baseAlpha * (1.0F - i / (float) frames);
-			int col = RenderHudUtil.argb(alpha, rgb);
-			g.fill(inset, inset, w - inset, inset + seg, col);
-			g.fill(inset, h - inset - seg, w - inset, h - inset, col);
-			g.fill(inset, inset + seg, inset + seg, h - inset - seg, col);
-			g.fill(w - inset - seg, inset + seg, w - inset, h - inset - seg, col);
-		}
-	}
-
-	// ---------- Скорость ----------
-
-	private static void renderSpeedLines(GuiGraphics g, LocalPlayer player, Config cfg, int w, int h, float pt) {
-		if (!cfg.speedLines) {
-			return;
-		}
-		Vec3 velocity = player.getDeltaMovement();
-		double speed = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
-		float intensity = Mth.clamp((float) ((speed - 0.16) / 0.16), 0.0F, 1.0F);
-		if (intensity <= 0.01F) {
-			return;
-		}
-
-		float baseAlpha = cfg.speedLinesOpacity * intensity;
-		int rgb = 0xFFFFFF;
-		float cx = w / 2.0F;
-		float cy = h / 2.0F;
-		float maxR = (float) Math.sqrt(w * w + h * h) / 2.0F;
-
-		g.pose().pushMatrix();
-		g.pose().translate(cx, cy);
-		int lines = 10;
-		for (int i = 0; i < lines; i++) {
-			float angle = (i / (float) lines) * ((float) Math.PI * 2.0F) + (i * 0.7F);
-			float flicker = 0.55F + 0.45F * Mth.sin((player.tickCount + pt) * 0.45F + i * 1.9F);
-			float alpha = baseAlpha * flicker;
-			if (alpha <= 0.02F) {
+	private static void renderLeftColumn(GuiGraphics g, Minecraft mc, Config cfg) {
+		int[] order = {0, 1, 2, 3, 4, 5, 6, 7};
+		String[] ids = {"fps", "cps", "ping", "coords", "direction", "keystrokes", "clock", "ram"};
+		for (int i : order) {
+			Config.HudCfg h = cfg.hudOf(ids[i]);
+			if (!h.enabled) {
 				continue;
 			}
-			float r0 = maxR * (0.74F + (i % 3) * 0.04F);
-			float r1 = r0 + maxR * 0.16F;
-			g.pose().pushMatrix();
-			g.pose().rotate(angle);
-			int col = RenderHudUtil.argb(alpha, rgb);
-			g.fill((int) r0, -1, (int) r1, 1, col);
-			g.pose().popMatrix();
+			String text = elementText(ids[i], mc, cfg);
+			if (text == null) {
+				continue;
+			}
+			drawText(g, mc.font, h, text, ids[i]);
 		}
+	}
+
+	private static String elementText(String id, Minecraft mc, Config cfg) {
+		return switch (id) {
+			case "fps" -> fpsText;
+			case "cps" -> "CPS " + HudDrag.cps();
+			case "ping" -> pingText;
+			case "coords" -> coordsText;
+			case "direction" -> directionText(mc);
+			case "keystrokes" -> keystrokesText();
+			case "clock" -> clockText;
+			case "ram" -> "RAM " + ramText;
+			default -> null;
+		}
+	}
+
+	private static String directionText(Minecraft mc) {
+		if (mc.player == null) {
+			return null;
+		}
+		float yaw = mc.player.getYRot();
+		String[] dirs = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
+		int idx = (int) ((((-yaw % 360.0F) + 360.0F) % 360.0F) / 45.0F) % 8;
+		return "→ " + dirs[idx];
+	}
+
+	private static String keystrokesText() {
+		int[] keys = HudDrag.activeKeys();
+		if (keys.length == 0) {
+			return null;
+		}
+		StringBuilder sb = new StringBuilder();
+		for (int k : keys) {
+			sb.append(keyLabel(k)).append(' ');
+		}
+		return sb.toString().trim();
+	}
+
+	private static String keyLabel(int key) {
+		if (key >= 'a' && key <= 'z') {
+			return String.valueOf((char) ('A' + (key - 'a')));
+		}
+		if (key >= 'A' && key <= 'Z') {
+			return String.valueOf((char) key);
+		}
+		if (key >= '0' && key <= '9') {
+			return String.valueOf((char) key);
+		}
+		return switch (key) {
+			case 300 -> "L";
+			case 301 -> "R";
+			case 302 -> "M";
+			case 256 -> "Esc";
+			case 257 -> "Ent";
+			case 258 -> "Tab";
+			case 259 -> "Bksp";
+			case 260 -> "Space";
+			default -> "•";
+		};
+	}
+
+	private static void drawText(GuiGraphics g, Font font, Config.HudCfg h, String text, String id) {
+		int x = h.x >= 0 ? h.x : 6;
+		int y = h.y >= 0 ? h.y : 6 + 16 * idIndex(id);
+		int color = ARGB.colorFromFloat(h.opacity,
+			(h.color >> 16 & 255) / 255.0F, (h.color >> 8 & 255) / 255.0F, (h.color & 255) / 255.0F);
+		int shadow = ARGB.colorFromFloat(h.opacity * 0.5F, 0, 0, 0);
+		float scale = h.scale;
+		int w = (int) (font.width(text) * scale);
+
+		g.pose().pushMatrix();
+		g.pose().translate(x, y);
+		g.pose().scale(scale, scale);
+		g.drawString(font, text, 0, 0, shadow, false);
+		g.drawString(font, text, 0, 0, color, true);
 		g.pose().popMatrix();
 	}
 
-	// ---------- Хитмаркер ----------
-
-	private static void renderHitmarker(GuiGraphics g, Config cfg, int w, int h, float pt) {
-		if (!cfg.hitMarker || CombatTracker.hitmarkerTicks <= 0) {
-			return;
-		}
-		float progress = Mth.clamp((CombatTracker.hitmarkerTicks - pt) / 6.0F, 0.0F, 1.0F);
-		float alpha = progress;
-		float grow = Mth.lerp(1.0F - progress, 1.7F, 1.0F);
-		int rgb = cfg.hitMarkerColor & 0xFFFFFF;
-		int col = RenderHudUtil.argb(alpha, rgb);
-
-		float cx = w / 2.0F;
-		float cy = h / 2.0F;
-		int gap = (int) (2.0F * grow);
-		int len = (int) (5.0F * grow);
-		int halfTh = 1;
-
-		float[] angles = {(float) (Math.PI / 4.0), (float) (Math.PI * 3.0 / 4.0)};
-		for (float angle : angles) {
-			g.pose().pushMatrix();
-			g.pose().translate(cx, cy);
-			g.pose().rotate(angle);
-			g.fill(gap, -halfTh, gap + len, halfTh, col);
-			g.fill(-gap - len, -halfTh, -gap, halfTh, col);
-			g.pose().popMatrix();
-		}
-	}
-
-	// ---------- Повреждённые числа (PulseVisuals-стиль) ----------
-
-	private static void renderDamageNumbers(GuiGraphics g, Minecraft mc, Config cfg, float pt) {
-		if (!cfg.damageNumbers || HitEffects.damageNumbers().isEmpty()) {
-			return;
-		}
-		Font font = mc.font;
-		for (HitEffects.DamageNumber n : HitEffects.damageNumbers()) {
-			float[] screen = ProjectionUtil.project(n.x, n.y, n.z);
-			if (screen == null) {
-				continue;
-			}
-			float lifeF = Mth.clamp(n.life / 40.0F, 0.0F, 1.0F);
-			// Всплытие: поднимаемся и прозрачность.
-			int rise = (int) ((1.0F - lifeF) * 26.0F);
-			float alpha = lifeF;
-			String text = String.valueOf(n.value);
-			int color = RenderHudUtil.argb(alpha, n.crit ? cfg.hitMarkerColor : n.color);
-			int shadow = RenderHudUtil.argb(alpha * 0.5F, 0xFF000000);
-			int x = (int) screen[0] - font.width(text) / 2;
-			int y = (int) screen[1] - 8 - rise;
-			g.drawString(font, text, x, y + 1, shadow, false);
-			g.drawString(font, text, x, y - 1, shadow, false);
-			g.drawString(font, text, x, y, color, true);
-		}
-	}
-
-	// ---------- Инфо-панель ----------
-
-	private static void renderInfoHud(GuiGraphics g, Minecraft mc, Config cfg) {
-		if (!cfg.infoHud) {
-			return;
-		}
-		List<int[]> lines = new ArrayList<>();
-		List<String> texts = new ArrayList<>();
-		if (cfg.infoFps) {
-			texts.add("FPS: " + mc.getFps());
-			lines.add(new int[] {0xFF66FF66});
-		}
-		if (cfg.infoPing) {
-			int ping = -1;
-			if (mc.getConnection() != null && mc.player != null) {
-				var info = mc.getConnection().getPlayerInfo(mc.player.getUUID());
-				if (info != null) {
-					ping = info.getLatency();
-				}
-			}
-			texts.add("Ping: " + (ping >= 0 ? ping + " ms" : "-"));
-			int pingColor = ping < 50 ? 0xFF66FF66 : ping < 100 ? 0xFFFFDD55 : 0xFFFF6666;
-			lines.add(new int[] {pingColor});
-		}
-		if (cfg.infoCoords && mc.player != null) {
-			texts.add(String.format("XYZ: %.0f / %.0f / %.0f", mc.player.getX(), mc.player.getY(), mc.player.getZ()));
-			lines.add(new int[] {0xFF66E0FF});
-		}
-		if (cfg.infoTime && mc.level != null) {
-			int dayTime = (int) (mc.level.getDayTime() % 24000L);
-			int hour = (dayTime / 1000 + 6) % 24;
-			int minute = (int) ((dayTime % 1000) / 1000.0 * 60.0);
-			texts.add(String.format("Time: %02d:%02d", hour, minute));
-			lines.add(new int[] {0xFFFFFFFF});
-		}
-		if (texts.isEmpty()) {
-			return;
-		}
-
-		Font font = mc.font;
-		int x = 4;
-		int y = 4;
-		int widest = 0;
-		for (String line : texts) {
-			widest = Math.max(widest, font.width(line));
-		}
-		RenderHudUtil.panel(g, x - 2, y - 2, widest + 8, texts.size() * 12 + 4, 0.55F, 0xFF3CE0FF);
-		for (int i = 0; i < texts.size(); i++) {
-			g.drawString(font, texts.get(i), x, y + i * 12, lines.get(i)[0], true);
-		}
-	}
-
-	// ---------- Панель состояния (здоровье/еда/воздух) ----------
-
-	private static void renderStatusBar(GuiGraphics g, Minecraft mc, LocalPlayer player, Config cfg) {
-		if (!cfg.statusBar) {
-			return;
-		}
-		Font font = mc.font;
-		int barW = 160;
-		int barH = 8;
-		int x = 4;
-		int y = mc.getWindow().getGuiScaledHeight() - 12 * 4 - 6;
-
-		// Здоровье (с поглощением).
-		float health = player.getHealth() + player.getAbsorptionAmount();
-		float maxHealth = Math.max(1.0F, player.getMaxHealth());
-		int hpColor = health / maxHealth > 0.5F ? 0xFF55FF55 : health / maxHealth > 0.25F ? 0xFFFFDD55 : 0xFFFF5555;
-		RenderHudUtil.bar(g, x, y, barW, barH, health / maxHealth, RenderHudUtil.argb(1.0F, hpColor));
-		drawBarLabel(g, font, x, y - 11, "HP " + (int) health + "/" + (int) maxHealth, 0xFFFFFFFF);
-		y += 20;
-
-		// Еда.
-		int food = player.getFoodData().getFoodLevel();
-		float saturation = player.getFoodData().getSaturationLevel();
-		float foodFrac = Mth.clamp(food / 20.0F, 0.0F, 1.0F);
-		RenderHudUtil.bar(g, x, y, barW, barH, foodFrac, RenderHudUtil.argb(1.0F, 0xFFFFDD55));
-		drawBarLabel(g, font, x, y - 11, "Food " + food, 0xFFFFDD55);
-		y += 20;
-
-		// Воздух.
-		int air = player.getAirSupply();
-		int maxAir = Math.max(1, player.getMaxAirSupply());
-		if (air < maxAir) {
-			RenderHudUtil.bar(g, x, y, barW, barH, air / (float) maxAir, RenderHudUtil.argb(1.0F, 0xFF66C8FF));
-			drawBarLabel(g, font, x, y - 11, "Air " + air, 0xFF66C8FF);
-		}
-	}
-
-	private static void drawBarLabel(GuiGraphics g, Font font, int x, int y, String text, int color) {
-		g.drawString(font, text, x, y, color, true);
-	}
-
-	// ---------- Эффекты (зелье) ----------
-
-	private static void renderPotionStatus(GuiGraphics g, Minecraft mc, LocalPlayer player, Config cfg) {
-		if (!cfg.potionStatus) {
-			return;
-		}
-		var effects = player.getActiveEffects();
-		if (effects.isEmpty()) {
-			return;
-		}
-		Font font = mc.font;
-		List<MobEffectInstance> list = new ArrayList<>(effects);
-
-		int iconSize = 20;
-		int x = 4;
-		int y = 4;
-		int rows = Math.min(list.size(), 6);
-		for (int i = 0; i < rows; i++) {
-			MobEffectInstance effect = list.get(i);
-			MobEffect mob = effect.getEffect().value();
-			int effectRgb = mob.getColor() & 0xFFFFFF;
-			int color = RenderHudUtil.argb(1.0F, effectRgb);
-			RenderHudUtil.panel(g, x, y, iconSize, iconSize, 0.55F, effectRgb);
-			// Значок эффекта — просвечиваемая точка цвета эффекта.
-			g.fill(x + iconSize / 2 - 4, y + iconSize / 2 - 4, x + iconSize / 2 + 4, y + iconSize / 2 + 4, color);
-			String name = mob.getDisplayName().getString();
-			int duration = effect.getDuration();
-			String time = duration >= 20 * 60 ? "∞" : formatDuration(duration);
-			String text = name + " " + time;
-			g.drawString(font, text, x + iconSize + 5, y + 5, 0xFFEEEEEE, true);
-			x += iconSize + 5 + font.width(text) + 8;
-			if (x > mc.getWindow().getGuiScaledWidth() - 60) {
-				x = 4;
-				y += iconSize + 2;
+	private static int idIndex(String id) {
+		String[] ids = {"fps", "cps", "ping", "coords", "direction", "keystrokes", "clock", "ram"};
+		for (int i = 0; i < ids.length; i++) {
+			if (ids[i].equals(id)) {
+				return i;
 			}
 		}
+		return 0;
 	}
 
-	private static String formatDuration(int ticks) {
-		int total = Math.max(0, ticks) / 20;
-		int m = total / 60;
-		int s = total % 60;
-		return String.format("%d:%02d", m, s);
-	}
+	// ---------- Броня (справа) ----------
 
-	// ---------- Броня ----------
-
-	private static void renderArmorHud(GuiGraphics g, Minecraft mc, LocalPlayer player, Config cfg, int w) {
-		if (!cfg.armorHud) {
+	private static void renderArmor(GuiGraphics g, Minecraft mc, LocalPlayer player, Config cfg) {
+		Config.HudCfg h = cfg.armor;
+		if (!h.enabled) {
 			return;
 		}
 		Font font = mc.font;
 		EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-		int x = w - 24;
-		int y = 4;
+		int slotH = 22;
+		int panelW = 84;
+		int panelH = slots.length * slotH;
+		int x = h.x >= 0 ? h.x : mc.getWindow().getGuiScaledWidth() - panelW - 6;
+		int y = h.y >= 0 ? h.y : 4;
+
+		GuiStyleHelper.panel(g, x, y, panelW, panelH, h.opacity * 0.55F, GuiStyleHelper.ACCENT_BORDER);
+
+		int ix = x + 8;
+		int iy = y + 6;
 		for (EquipmentSlot slot : slots) {
 			ItemStack stack = player.getItemBySlot(slot);
-			if (stack.isEmpty()) {
-				y += 22;
-				continue;
+			if (!stack.isEmpty()) {
+				g.renderItem(stack, ix, iy);
+				int max = stack.getMaxDamage();
+				if (max > 0) {
+					int dmg = stack.getDamageValue();
+					float frac = Mth.clamp(1.0F - dmg / (float) max, 0.0F, 1.0F);
+					int barColor = frac > 0.5F ? 0xFF55FF55 : frac > 0.25F ? 0xFFFFDD55 : 0xFFFF5555;
+					GuiStyleHelper.bar(g, ix, iy + 17, 16, 2, frac,
+						ARGB.colorFromFloat(h.opacity, (barColor >> 16 & 255) / 255.0F, (barColor >> 8 & 255) / 255.0F, (barColor & 255) / 255.0F));
+				}
 			}
-			g.renderItem(stack, x, y);
-			int max = stack.getMaxDamage();
-			int dmg = stack.getDamageValue();
-			if (max > 0) {
-				float frac = Mth.clamp(1.0F - dmg / (float) max, 0.0F, 1.0F);
-				int barColor = frac > 0.5F ? 0xFF55FF55 : frac > 0.25F ? 0xFFFFDD55 : 0xFFFF5555;
-				RenderHudUtil.bar(g, x, y + 17, 16, 2, frac, RenderHudUtil.argb(1.0F, barColor));
-				int percent = Mth.floor(frac * 100.0F);
-				String text = percent + "%";
-				g.drawString(font, text, x - font.width(text) - 3, y + 5, 0xFFDDDDDD, true);
-			}
-			y += 22;
+			iy += slotH;
 		}
 	}
 
 	// ---------- Target HUD ----------
 
-	private static void renderTargetHud(GuiGraphics g, Minecraft mc, Config cfg, int w, int h, float pt) {
-		if (!cfg.targetHud || !CombatTracker.hasTarget() || mc.player == null) {
+	private static void renderTarget(GuiGraphics g, Minecraft mc, Config cfg, float pt) {
+		Config.HudCfg h = cfg.target;
+		if (!h.enabled || !CombatTracker.hasTarget() || mc.player == null) {
 			return;
 		}
-		int ticksLeft = CombatTracker.targetTicksLeft();
-		float alpha = Mth.clamp(ticksLeft / 20.0F, 0.0F, 1.0F);
-		float health = CombatTracker.targetHealth();
+		float alpha = Mth.clamp(CombatTracker.targetTicksLeft() / 20.0F, 0.0F, 1.0F);
+		float health = CombatTracker.displayHealth();
 		float maxHealth = CombatTracker.targetMaxHealth();
-		float frac = Mth.clamp(health / maxHealth, 0.0F, 1.0F);
+		float frac = Mth.clamp(health / Math.max(1.0F, maxHealth), 0.0F, 1.0F);
 		double distance = CombatTracker.targetDistance();
+		String name = CombatTracker.targetName();
 
 		Font font = mc.font;
-		String name = CombatTracker.targetName();
-		String hpText = String.format("%.1f / %.1f", health, maxHealth);
+		int scale = Math.max(0.75F, Math.min(1.5F, h.scale));
+
+		int panelW = (int) (150 * scale);
+		int panelH = (int) (34 * scale);
+		int x = h.x >= 0 ? h.x : (mc.getWindow().getGuiScaledWidth() - panelW) / 2;
+		int y = h.y >= 0 ? h.y : mc.getWindow().getGuiScaledHeight() - panelH - 70;
+
+		int accent = h.color;
+		GuiStyleHelper.panel(g, x, y, panelW, panelH, alpha * h.opacity, accent);
+
+		float sx = scale;
+		g.pose().pushMatrix();
+		g.pose().translate(x, y);
+		g.pose().scale(sx, sx);
+
+		// Иконка головы.
+		int iconSize = 22;
+		GuiStyleHelper.headIcon(g, 5, 5, iconSize, accent, alpha * h.opacity);
+
+		g.drawString(font, name, 34, 6, ARGB.colorFromFloat(alpha * h.opacity, 1, 1, 1), true);
 		String distText = String.format("%.1f m", distance);
+		g.drawString(font, distText, panelW / scale - font.width(distText) - 6, 6,
+			ARGB.colorFromFloat(alpha * h.opacity * 0.85F, 0.66, 0.66, 0.66), true);
 
-		int panelW = 150;
-		int panelH = 32;
-		int x0 = (w - panelW) / 2;
-		int y0 = h - 68;
-
-		int borderColor = cfg.hitMarkerColor & 0xFFFFFF;
-		// Пульсация рамки от хитмаркера.
-		if (CombatTracker.hitmarkerTicks > 0) {
-			borderColor = cfg.critRingColor & 0xFFFFFF;
-		}
-		RenderHudUtil.panel(g, x0, y0, panelW, panelH, alpha, borderColor);
-
-		int nameColor = RenderHudUtil.argb(alpha, 0xFFFFFFFF);
-		g.drawString(font, name, x0 + 6, y0 + 5, nameColor, true);
-		int distWidth = font.width(distText);
-		g.drawString(font, distText, x0 + panelW - distWidth - 5, y0 + 5, RenderHudUtil.argb(alpha * 0.85F, 0xFFAAAAAA), true);
-
-		int barX = x0 + 6;
-		int barY = y0 + 19;
-		int barW = panelW - 12;
+		// Полоса здоровья с плавным леммом.
+		int barX = 34;
+		int barY = 18;
+		int barW = panelW / scale - 44;
 		int hpColor = frac > 0.5F ? 0xFF55FF55 : frac > 0.25F ? 0xFFFFDD55 : 0xFFFF5555;
-		RenderHudUtil.bar(g, barX, barY, barW, 5, frac, RenderHudUtil.argb(alpha, hpColor));
+		GuiStyleHelper.bar(g, barX, barY, barW, 5, frac,
+			ARGB.colorFromFloat(alpha * h.opacity, (hpColor >> 16 & 255) / 255.0F, (hpColor >> 8 & 255) / 255.0F, (hpColor & 255) / 255.0F));
 
-		int hpWidth = font.width(hpText);
-		g.drawString(font, hpText, x0 + (panelW - hpWidth) / 2, y0 + 22, RenderHudUtil.argb(alpha, 0xFFFFFFFF), true);
+		String hpText = String.format("%.1f / %.1f", health, maxHealth);
+		g.drawString(font, hpText, (panelW / scale - font.width(hpText)) / 2, 25,
+			ARGB.colorFromFloat(alpha * h.opacity, 1, 1, 1), true);
+
+		// Информация о броне.
+		int armored = CombatTracker.targetArmoredSlots();
+		String armorText = "Armor " + armored + "/4";
+		g.drawString(font, armorText, 34, panelH / scale - 9,
+			ARGB.colorFromFloat(alpha * h.opacity * 0.8F, 0.55, 0.55, 0.55), true);
+
+		g.pose().popMatrix();
+	}
+
+	// ---------- Drag ----------
+
+	static void beginDrag(double mouseX, double mouseY) {
+		if (HudDrag.isDragging()) {
+			return;
+		}
+		int mx = (int) mouseX;
+		int my = (int) mouseY;
+		for (DragTarget t : dragTargets()) {
+			if (mx >= t.x && mx < t.x + t.w && my >= t.y && my < t.y + t.h) {
+				Config cfg = Config.get();
+				if ("watermark".equals(t.id)) {
+					if (cfg.watermarkX < 0) {
+						cfg.watermarkX = t.x;
+					}
+					if (cfg.watermarkY < 0) {
+						cfg.watermarkY = t.y;
+					}
+				} else {
+					// Зафиксируем анкорную позицию при первом перетаскивании.
+					if (t.cfg.x < 0) {
+						t.cfg.x = t.x;
+					}
+					if (t.cfg.y < 0) {
+						t.cfg.y = t.y;
+					}
+				}
+				HudDrag.start(t.id, mx, my);
+				return;
+			}
+		}
+	}
+
+	static void drag(double mouseX, double mouseY) {
+		HudDrag.move(mouseX, mouseY);
+	}
+
+	static void endDrag() {
+		HudDrag.stop();
+	}
+
+	private static List<DragTarget> dragTargets() {
+		List<DragTarget> out = new ArrayList<>();
+		Config cfg = Config.get();
+		Minecraft mc = Minecraft.getInstance();
+		String[] ids = {"fps", "cps", "ping", "coords", "direction", "keystrokes", "clock", "ram", "armor", "target"};
+		for (String id : ids) {
+			Config.HudCfg h = cfg.hudOf(id);
+			if (!h.enabled) {
+				continue;
+			}
+			DragTarget t = new DragTarget(id, h);
+			computeBounds(t, id, mc);
+			out.add(t);
+		}
+		// Вотермарк.
+		if (cfg.watermark) {
+			Watermark.computeBounds(cfg, mc);
+			int[] b = Watermark.bounds(cfg);
+			DragTarget w = new DragTarget("watermark", null);
+			w.x = b[0];
+			w.y = b[1];
+			w.w = b[2];
+			w.h = b[3];
+			out.add(w);
+		}
+		return out;
+	}
+
+	private static void computeBounds(DragTarget t, String id, Minecraft mc) {
+		Config.HudCfg h = t.cfg;
+		Font font = mc.font;
+		switch (id) {
+			case "armor" -> {
+				t.w = 84;
+				t.h = 4 * 22;
+				t.x = h.x >= 0 ? h.x : mc.getWindow().getGuiScaledWidth() - t.w - 6;
+				t.y = h.y >= 0 ? h.y : 4;
+			}
+			case "target" -> {
+				t.w = 150;
+				t.h = 34;
+				t.x = h.x >= 0 ? h.x : (mc.getWindow().getGuiScaledWidth() - t.w) / 2;
+				t.y = h.y >= 0 ? h.y : mc.getWindow().getGuiScaledHeight() - t.h - 70;
+			}
+			default -> {
+				String text = elementText(id, mc, Config.get());
+				int tw = text == null ? 40 : font.width(text) + 4;
+				t.w = Math.max(40, (int) (tw * h.scale));
+				t.h = 14;
+				t.x = h.x >= 0 ? h.x : 6;
+				t.y = h.y >= 0 ? h.y : 6 + 16 * idIndex(id);
+			}
+		}
+	}
+
+	/** Разрешение наложений: раздвигаем перетащеный элемент по минимальной оси. */
+	static void resolveOverlaps(String draggedId) {
+		Config cfg = Config.get();
+		Minecraft mc = Minecraft.getInstance();
+		Config.HudCfg dragged = cfg.hudOf(draggedId);
+		if (dragged == null) {
+			return;
+		}
+		int dx = dragged.x;
+		int dy = dragged.y;
+		int dw = 60;
+		int dh = 20;
+		if ("armor".equals(draggedId)) {
+			dw = 84;
+			dh = 88;
+		} else if ("target".equals(draggedId)) {
+			dw = 150;
+			dh = 34;
+		}
+		for (String id : new String[] {"fps", "cps", "ping", "coords", "direction", "keystrokes", "clock", "ram", "armor", "target", "watermark"}) {
+			if (id.equals(draggedId)) {
+				continue;
+			}
+			Config.HudCfg other = "watermark".equals(id) ? null : cfg.hudOf(id);
+			int ox, oy, ow, oh;
+			if ("watermark".equals(id) && cfg.watermark) {
+				Watermark.computeBounds(cfg, mc);
+				int[] b = Watermark.bounds(cfg);
+				ox = b[0];
+				oy = b[1];
+				ow = b[2];
+				oh = b[3];
+			} else if (other != null && other.enabled) {
+				DragTarget t = new DragTarget(id, other);
+				computeBounds(t, id, mc);
+				ox = t.x;
+				oy = t.y;
+				ow = t.w;
+				oh = t.h;
+			} else {
+				continue;
+			}
+			if (dx < ox + ow && dx + dw > ox && dy < oy + oh && dy + dh > oy) {
+				int overlapX = Math.min(dx + dw, ox + ow) - Math.max(dx, ox);
+				int overlapY = Math.min(dy + dh, oy + oh) - Math.max(dy, oy);
+				if (overlapX < overlapY) {
+					dx = dx + dw <= ox + ow ? ox + ow : ox - dw;
+				} else {
+					dy = dy + dh <= oy + oh ? oy + oh : oy - dh;
+				}
+			}
+		}
+		int maxX = mc.getWindow().getGuiScaledWidth() - dw;
+		int maxY = mc.getWindow().getGuiScaledHeight() - dh;
+		dragged.x = Math.max(2, Math.min(maxX, dx));
+		dragged.y = Math.max(2, Math.min(maxY, dy));
 	}
 
 	private HudRenderer() {

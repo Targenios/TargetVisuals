@@ -18,6 +18,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -68,6 +69,7 @@ public final class CombatTracker {
 	private static int targetId = -1;
 	private static String targetName;
 	private static float targetHealth;
+	private static float displayHealth;
 	private static float targetMaxHealth;
 	private static double targetX, targetY, targetZ;
 	private static int targetTicks;
@@ -86,6 +88,7 @@ public final class CombatTracker {
 		targetId = entity.getId();
 		targetName = entity.getName().getString();
 		targetHealth = living.getHealth();
+		displayHealth = targetHealth;
 		targetMaxHealth = Math.max(1.0F, living.getMaxHealth());
 		targetX = living.getX();
 		targetY = living.getY();
@@ -158,6 +161,12 @@ public final class CombatTracker {
 			}
 		}
 
+		// Плавная анимация полосы здоровья Target HUD.
+		displayHealth += (targetHealth - displayHealth) * 0.18F;
+		if (Math.abs(displayHealth - targetHealth) < 0.02F) {
+			displayHealth = targetHealth;
+		}
+
 		if (hitmarkerTicks > 0) {
 			hitmarkerTicks--;
 		}
@@ -192,6 +201,9 @@ public final class CombatTracker {
 			// Искры попадания: криты + цветные частицы.
 			int count = crit ? 12 : 8;
 			for (int i = 0; i < count; i++) {
+				if (!com.targetvisuals.client.effect.ParticleUtil.allow()) {
+					continue;
+				}
 				double angle = RANDOM.nextDouble() * Math.PI * 2.0;
 				double speed = 0.05 + RANDOM.nextDouble() * 0.12;
 				double up = 0.03 + RANDOM.nextDouble() * 0.1;
@@ -221,6 +233,34 @@ public final class CombatTracker {
 		return targetHealth;
 	}
 
+	/** Плавно лемимое здоровье для полосы Target HUD. */
+	public static float displayHealth() {
+		return displayHealth;
+	}
+
+	/** Количество слотов брони нацеленной сущности (то, что клиент видит). */
+	public static int targetArmoredSlots() {
+		if (targetTicks <= 0) {
+			return 0;
+		}
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level == null) {
+			return 0;
+		}
+		Entity entity = mc.level.getEntity(targetId);
+		if (!(entity instanceof LivingEntity living)) {
+			return 0;
+		}
+		int count = 0;
+		EquipmentSlot[] armor = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+		for (EquipmentSlot slot : armor) {
+			if (!living.getItemBySlot(slot).isEmpty()) {
+				count++;
+			}
+		}
+		return count;
+	}
+
 	public static float targetMaxHealth() {
 		return targetMaxHealth;
 	}
@@ -245,6 +285,8 @@ public final class CombatTracker {
 		targetId = -1;
 		targetName = null;
 		targetTicks = 0;
+		targetHealth = 0.0F;
+		displayHealth = 0.0F;
 	}
 
 	private CombatTracker() {

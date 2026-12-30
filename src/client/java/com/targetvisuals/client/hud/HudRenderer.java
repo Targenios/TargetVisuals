@@ -258,7 +258,7 @@ public final class HudRenderer {
 		String name = CombatTracker.targetName();
 
 		Font font = mc.font;
-		int scale = Math.max(0.75F, Math.min(1.5F, h.scale));
+		float scale = Math.max(0.75F, Math.min(1.5F, h.scale));
 
 		int panelW = (int) (150 * scale);
 		int panelH = (int) (34 * scale);
@@ -279,26 +279,26 @@ public final class HudRenderer {
 
 		g.drawString(font, name, 34, 6, ARGB.colorFromFloat(alpha * h.opacity, 1, 1, 1), true);
 		String distText = String.format("%.1f m", distance);
-		g.drawString(font, distText, panelW / scale - font.width(distText) - 6, 6,
-			ARGB.colorFromFloat(alpha * h.opacity * 0.85F, 0.66, 0.66, 0.66), true);
+		g.drawString(font, distText, (int) (panelW / scale - font.width(distText) - 6), 6,
+			ARGB.colorFromFloat(alpha * h.opacity * 0.85F, 0.66F, 0.66F, 0.66F), true);
 
 		// Полоса здоровья с плавным леммом.
 		int barX = 34;
 		int barY = 18;
-		int barW = panelW / scale - 44;
+		int barW = (int) (panelW / scale - 44);
 		int hpColor = frac > 0.5F ? 0xFF55FF55 : frac > 0.25F ? 0xFFFFDD55 : 0xFFFF5555;
 		GuiStyleHelper.bar(g, barX, barY, barW, 5, frac,
 			ARGB.colorFromFloat(alpha * h.opacity, (hpColor >> 16 & 255) / 255.0F, (hpColor >> 8 & 255) / 255.0F, (hpColor & 255) / 255.0F));
 
 		String hpText = String.format("%.1f / %.1f", health, maxHealth);
-		g.drawString(font, hpText, (panelW / scale - font.width(hpText)) / 2, 25,
+		g.drawString(font, hpText, (int) ((panelW / scale - font.width(hpText)) / 2), 25,
 			ARGB.colorFromFloat(alpha * h.opacity, 1, 1, 1), true);
 
 		// Информация о броне.
 		int armored = CombatTracker.targetArmoredSlots();
 		String armorText = "Armor " + armored + "/4";
-		g.drawString(font, armorText, 34, panelH / scale - 9,
-			ARGB.colorFromFloat(alpha * h.opacity * 0.8F, 0.55, 0.55, 0.55), true);
+		g.drawString(font, armorText, 34, (int) (panelH / scale - 9),
+			ARGB.colorFromFloat(alpha * h.opacity * 0.8F, 0.55F, 0.55F, 0.55F), true);
 
 		g.pose().popMatrix();
 	}

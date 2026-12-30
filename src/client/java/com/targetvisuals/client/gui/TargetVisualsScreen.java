@@ -17,6 +17,9 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -88,7 +91,7 @@ public class TargetVisualsScreen extends Screen {
 		super(Component.literal("TargetVisuals 2.0"));
 		this.parent = parent;
 		this.search = new EditBox(this.font, CONTENT_X + 4, 12, 200, 20, Component.literal(""));
-		this.search.setSuggestion(Component.translatable("targetvisuals.gui.search"));
+		this.search.setSuggestion(Component.translatable("targetvisuals.gui.search").getString());
 	}
 
 	@Override
@@ -408,12 +411,13 @@ public class TargetVisualsScreen extends Screen {
 		rows.add(r);
 	}
 
-	private void cycle(String key, Supplier<? extends Enum<?>> getter, Enum<?>[] values, Consumer<Enum<?>> setter) {
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private <E extends Enum<E>> void cycle(String key, Supplier<E> getter, E[] values, Consumer<E> setter) {
 		Row r = new Row();
 		r.type = RowType.CYCLE;
 		r.key = key;
 		r.cycleGet = getter;
-		r.cycleSet = setter;
+		r.cycleSet = (Consumer<Enum<?>>) (Consumer) setter;
 		r.cycleValues = values;
 		rows.add(r);
 	}
@@ -478,12 +482,12 @@ public class TargetVisualsScreen extends Screen {
 		for (int i = 0; i < this.tabButtons.size(); i++) {
 			AbstractWidget btn = this.tabButtons.get(i);
 			boolean selected = this.tabTabs.get(i) == this.tab;
-			GuiStyle.roundedPanel(graphics, btn.getX(), btn.getY(), btn.width, btn.height,
+			GuiStyle.roundedPanel(graphics, btn.getX(), btn.getY(), btn.getWidth(), btn.getHeight(),
 				selected ? 1.0F : 0.55F,
 				selected ? GuiStyle.ACCENT : GuiStyle.BG_PANEL,
 				selected ? GuiStyle.ACCENT_SOFT : GuiStyle.BORDER);
-			graphics.drawCenteredString(this.font, btn.getMessage(), btn.getX() + btn.width / 2,
-				btn.getY() + (btn.height - 8) / 2, selected ? GuiStyle.TEXT : GuiStyle.TEXT_DIM, true);
+			graphics.drawCenteredString(this.font, btn.getMessage(), btn.getX() + btn.getWidth() / 2,
+				btn.getY() + (btn.getHeight() - 8) / 2, selected ? GuiStyle.TEXT : GuiStyle.TEXT_DIM);
 		}
 
 		// Контейнер контента.
@@ -597,8 +601,10 @@ public class TargetVisualsScreen extends Screen {
 	}
 
 	@Override
-	public boolean mouseClicked(double mouseX, double mouseY, int button) {
-		if (this.search.mouseClicked(mouseX, mouseY, button)) {
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		double mouseX = event.x();
+		double mouseY = event.y();
+		if (this.search.mouseClicked(event, false)) {
 			this.setFocused(this.search);
 			return true;
 		}
@@ -648,7 +654,7 @@ public class TargetVisualsScreen extends Screen {
 				return true;
 			}
 		}
-		return super.mouseClicked(mouseX, mouseY, button);
+		return super.mouseClicked(event, doubleClick);
 	}
 
 	private void applySlider(Row row, float mouseX) {
@@ -664,41 +670,41 @@ public class TargetVisualsScreen extends Screen {
 	}
 
 	@Override
-	public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+	public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
 		if (this.dragSliderRow >= 0) {
 			List<Row> visible = visibleRows();
 			if (this.dragSliderRow < visible.size()) {
-				applySlider(visible.get(this.dragSliderRow), (float) mouseX);
+				applySlider(visible.get(this.dragSliderRow), (float) event.x());
 			}
 			return true;
 		}
-		return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+		return super.mouseDragged(event, dragX, dragY);
 	}
 
 	@Override
-	public boolean mouseReleased(double mouseX, double mouseY, int button) {
+	public boolean mouseReleased(MouseButtonEvent event) {
 		this.dragSliderRow = -1;
-		return super.mouseReleased(mouseX, mouseY, button);
+		return super.mouseReleased(event);
 	}
 
 	@Override
-	public boolean charTyped(char typedChar, int modifiers) {
+	public boolean charTyped(CharacterEvent event) {
 		if (this.search.isFocused()) {
-			return this.search.charTyped(typedChar, modifiers);
+			return this.search.charTyped(event);
 		}
-		return super.charTyped(typedChar, modifiers);
+		return super.charTyped(event);
 	}
 
 	@Override
-	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+	public boolean keyPressed(KeyEvent event) {
 		if (this.search.isFocused()) {
-			return this.search.keyPressed(keyCode, scanCode, modifiers);
+			return this.search.keyPressed(event);
 		}
-		if (keyCode == 256 && this.shouldCloseOnEsc()) {
+		if (event.isEscape() && this.shouldCloseOnEsc()) {
 			this.onClose();
 			return true;
 		}
-		return super.keyPressed(keyCode, scanCode, modifiers);
+		return super.keyPressed(event);
 	}
 
 	@Override

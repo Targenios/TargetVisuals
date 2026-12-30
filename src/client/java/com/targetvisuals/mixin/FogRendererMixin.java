@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 @Mixin(FogRenderer.class)
 public class FogRendererMixin {
 
-	@ModifyArg(method = "setupFog", at = @At("HEAD"), ordinal = 0)
+	@ModifyArg(method = "setupFog", at = @At(value = "HEAD", ordinal = 0))
 	private static int targetvisuals$fogDistance(int renderDistanceInChunks) {
 		float factor = Config.get().fogDistance;
 		if (factor == 1.0F) {
